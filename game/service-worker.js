@@ -1,5 +1,5 @@
 // موسم العنب — service worker
-const CACHE = 'grape-game-v1';
+const CACHE = 'grape-game-v2';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', (event) => {

@@ -23,9 +23,9 @@ small{display:block;font-size:.8rem}
 #bar{height:8px;background:#ffffff1f;border-radius:8px;overflow:hidden;margin-bottom:10px}
 #fill{height:100%;background:#b9e769;transition:width .4s}
 #board{direction:ltr;position:relative;width:100%;aspect-ratio:1;background:repeating-conic-gradient(#ffffff0d 0 25%,#ffffff05 0 50%) 0 0/25% 25%;border-radius:14px;touch-action:none;overflow:hidden}
-.p{position:absolute;left:0;top:0;width:12.5%;height:12.5%;padding:3px;transition:transform .22s cubic-bezier(.4,1.3,.6,1);cursor:pointer}
+.p{position:absolute;left:0;top:0;width:12.5%;height:12.5%;padding:1px;transition:transform .22s cubic-bezier(.4,1.3,.6,1);cursor:pointer}
 .p i{display:block;width:100%;height:100%;position:relative;border-radius:30%;transition:transform .2s,opacity .2s}
-.p svg{width:100%;height:100%;pointer-events:none}
+.p svg{width:100%;height:100%;filter:drop-shadow(0 3px 2px #0009);pointer-events:none}
 .p.out i{transform:scale(0) rotate(90deg);opacity:0}
 .p.sel i{background:#ffffff40;box-shadow:0 0 0 3px #fff}
 .p.hint i{animation:hint .6s 4 alternate}
@@ -49,6 +49,7 @@ small{display:block;font-size:.8rem}
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute"><defs><radialGradient id="gp" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#d9a6ff"/><stop offset=".5" stop-color="#7b2fb0"/><stop offset="1" stop-color="#2e0a4d"/></radialGradient><radialGradient id="gg" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#f4ffc2"/><stop offset=".5" stop-color="#a6d63a"/><stop offset="1" stop-color="#4d7a12"/></radialGradient><radialGradient id="pe" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffe0a3"/><stop offset=".5" stop-color="#ff8f6b"/><stop offset="1" stop-color="#c2344f"/></radialGradient><radialGradient id="or" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffd27a"/><stop offset=".5" stop-color="#ff8a00"/><stop offset="1" stop-color="#b94d00"/></radialGradient><radialGradient id="le" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fffbc0"/><stop offset=".5" stop-color="#ffdf1f"/><stop offset="1" stop-color="#c99a00"/></radialGradient><radialGradient id="st" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff8a80"/><stop offset=".5" stop-color="#e3172f"/><stop offset="1" stop-color="#7d0014"/></radialGradient><radialGradient id="wm" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff9a9a"/><stop offset=".5" stop-color="#f2334a"/><stop offset="1" stop-color="#b90f2d"/></radialGradient><radialGradient id="ch" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff7a9c"/><stop offset=".5" stop-color="#b4003c"/><stop offset="1" stop-color="#3d0014"/></radialGradient></defs></svg>
 <main>
 <section id="start" class="on">
  <div id="hero"></div><h1>موسم العنب</h1><p>طابق ٣ فواكه واجمع المحصول</p><br>
@@ -163,18 +164,22 @@ function shuffle(g,types){
 }
 /*END*/
 // المستويات: [أنواع، حركات، هدف]
-const LEVELS=[[4,25,3000],[4,23,3500],[5,25,4000],[5,23,4200],[5,22,4400],[5,21,4600],[6,25,4800],[6,23,4900],[6,22,5000],[6,20,5100]];
+const LEVELS=[[5,35,9400],[5,34,9600],[5,33,9800],[6,36,10000],[6,35,10200],[6,34,10400],[6,33,10600],[6,32,10800],[6,31,11000],[7,36,11200],[7,35,11400],[7,34,11600],[7,33,11800],[7,32,12000],[7,31,12200],[8,34,13400],[8,32,13600],[8,30,13800]];
 const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms));
-// رسومات الفاكهة
-const leaf='<path d="M21 9q6-10 15-5-4 9-15 5" fill="#6fbf3b"/>';
-const balls=(c,pts)=>pts.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6.5" fill="${c}" stroke="#0004"/><circle cx="${x-2}" cy="${y-2}" r="1.8" fill="#fff8"/>`).join('');
+// رسومات فواكه مجسمة
+const leaf='<path d="M21 9q6-10 16-6-5 11-16 6" fill="#4f9e2a" stroke="#2c6414"/><path d="M22 9l11-5" stroke="#a8dc7a" fill="none"/>';
+const stem=d=>`<path d="${d}" stroke="#7a4a22" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+const shine=(x,y,rx,ry)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#fff" opacity=".45" transform="rotate(-35 ${x} ${y})"/>`;
+const grapes=(g,pts,ry)=>stem('M20 11q0-7 5-9')+pts.map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="6" ry="${ry}" fill="url(#${g})"/>`+shine(x-2,y-2.5,2,1.2)).join('');
 const FRUIT=[
- balls('#9b4fd6',[[10,14],[20,14],[30,14],[15,23],[25,23],[20,32]])+leaf,
- [[13,15],[27,15],[20,22],[13,29],[27,29]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="6" ry="8" fill="#a9e34b" stroke="#4f8a1f" stroke-width="1.5"/>`).join('')+'<path d="M20 12V3h7" stroke="#8b5e34" stroke-width="3" fill="none"/>',
- '<path d="M20 11C40 0 44 36 20 37C-4 36 0 0 20 11" fill="#ff9a8b"/><path d="M20 11q-8 12 0 26" fill="none" stroke="#d9546b" stroke-width="2"/>'+leaf,
- '<circle cx="20" cy="22" r="16" fill="#ff8c1a"/><path d="M20 4l2 5 5 1-5 2-2 4-2-4-5-2 5-1z" fill="#3f8f2f"/><path d="M11 24h1m5 7h1m9-4h1m0-9h1" stroke="#ffd09a" stroke-width="3" stroke-linecap="round"/>',
- '<path d="M2 20q4-2 6-6Q20 3 32 14q2 4 6 6-4 2-6 6Q20 37 8 26q-2-4-6-6" fill="#ffe53b" stroke="#c9a400" stroke-width="1.5"/><path d="M12 15q6-5 12-3" stroke="#fff" stroke-width="3" fill="none"/>',
- '<path d="M20 38C8 32-2 16 7 9q7-4 13 1 6-5 13-1c9 7-1 23-13 29" fill="#f0304a"/><path d="M11 17h1m8 2h1m7-2h1M15 25h1m9 0h1m-6 6h1" stroke="#ffe27a" stroke-width="2.5" stroke-linecap="round"/><path d="M9 7l8 1 3-7 3 7 8-1-7 7-4-2-4 2z" fill="#4caf3d"/>'
+ grapes('gp',[[11,13],[29,13],[20,12],[15,21],[25,21],[11,21],[29,21],[20,27],[15,28],[25,28],[20,34]],5.8)+leaf,
+ grapes('gg',[[13,15],[27,15],[20,18],[14,25],[26,25],[20,31]],7.5),
+ '<path d="M20 10C42 2 42 37 20 38C-2 37-2 2 20 10" fill="url(#pe)"/><path d="M20 11q-7 11 0 26" fill="none" stroke="#a92b45" opacity=".6" stroke-width="1.5"/>'+stem('M20 10V5')+leaf+shine(10,17,5,3),
+ '<circle cx="20" cy="22" r="17" fill="url(#or)"/>'+[[11,24],[15,30],[22,33],[29,27],[26,18],[17,19],[23,26],[31,21],[10,18]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r=".7" fill="#a84a00"/>`).join('')+'<path d="M20 4l2 4 5 0-4 3 1 4-4-3-4 3 1-4-4-3 5 0z" fill="#3f7f22"/>'+shine(13,14,6,3),
+ '<path d="M2 21q4-1 6-6C15 3 30 6 33 17q1 3 5 3-2 4-5 5C28 38 13 39 7 27q-1-4-5-6" fill="url(#le)" stroke="#b58c00" stroke-width=".8"/>'+shine(15,14,7,3),
+ '<path d="M20 39C8 34-1 18 6 11q7-5 14-1 7-4 14 1c7 7-2 23-14 28" fill="url(#st)"/>'+[[10,17],[17,19],[25,17],[31,19],[13,24],[21,26],[28,24],[17,32],[24,31]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx=".9" ry="1.4" fill="#ffe27a"/>`).join('')+'<path d="M7 9l10 1 3-8 3 8 10-1-8 7-5-3-5 3z" fill="#3f9a2c" stroke="#1f5c14"/>'+shine(10,14,4,2),
+ '<path d="M2 15Q20 4 38 15Q35 36 20 37Q5 36 2 15" fill="#1f7a2e"/><path d="M5 15Q20 7 35 15Q32 32 20 33Q8 32 5 15" fill="#e9f7c8"/><path d="M8 15Q20 9 32 15Q29 29 20 30Q11 29 8 15" fill="url(#wm)"/>'+[[14,17],[20,15],[26,17],[17,23],[23,23]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="1.2" ry="2" fill="#23120c"/>`).join(''),
+ stem('M12 25Q15 10 26 3Q24 15 28 26')+'<path d="M26 3q10-2 12 7-9 3-12-7" fill="#4f9e2a"/><circle cx="11" cy="28" r="9.5" fill="url(#ch)"/><circle cx="29" cy="29" r="9.5" fill="url(#ch)"/>'+shine(8,25,3,2)+shine(26,26,3,2)
 ].map(s=>`<svg viewBox="0 0 40 40">${s}</svg>`);
 // الحفظ
 let save={open:1,stars:[],best:[],mute:false};
@@ -257,7 +262,7 @@ async function play(a,b){
   if(!step.set.size){swap(grid,a,b);draw();beep(150,.2);await wait(230);if(me===run)busy=false;return}
   moves--;
   for(let chain=1;step.set.size;chain++){
-    const pts=step.set.size*10*(types-3)*chain,first=[...step.set][0];
+    const pts=step.set.size*10*[0,0,0,0,0,2,3,5,7][types]*chain,first=[...step.set][0];
     score+=pts;fly(first,'+'+pts+(chain>1?' ×'+chain:''));beep(440+chain*90,.18);
     if(step.set.size>4){const bd=$('board');bd.classList.remove('shake');bd.offsetWidth;bd.classList.add('shake')}
     for(const i of step.set)els.get(grid[i].id).classList.add('out');
@@ -273,7 +278,7 @@ async function play(a,b){
 }
 function finish(win){
   const goal=LEVELS[level][2];
-  if(win)score+=moves*60*(types-3); // مكافأة الحركات المتبقية
+  if(win)score+=moves*60*[0,0,0,0,0,2,3,5,7][types]; // مكافأة الحركات المتبقية
   const stars=!win?0:score>=goal*1.6?3:score>=goal*1.3?2:1;
   if(win){save.open=Math.max(save.open,Math.min(LEVELS.length,level+2));save.stars[level]=Math.max(save.stars[level]||0,stars)}
   save.best[level]=Math.max(save.best[level]||0,score);persist();hud();

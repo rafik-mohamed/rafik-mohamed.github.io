@@ -1,0 +1,17 @@
+{
+  "name": "موسم العنب",
+  "short_name": "موسم العنب",
+  "description": "لعبة مطابقة ثلاثية بفاكهة المزرعة: بدّل وطابق واكسب النجوم عبر 10 مستويات.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#2a1245",
+  "theme_color": "#2a1245",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>موسم العنب</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:radial-gradient(circle at 50% 0,#3b2250,#171025 70%);color:#fff7e8;font:600 17px/1.6 "Segoe UI",Tahoma,sans-serif;display:flex;justify-content:center;padding:calc(12px + env(safe-area-inset-top)) 10px 16px;user-select:none;-webkit-user-select:none}
+main{width:min(100%,480px,calc(100vh - 210px));min-width:min(100%,320px);text-align:center}
+section{display:none}section.on{display:block}
+h1{font-size:3.2rem;color:#b9e769;text-shadow:0 5px #5b2a6e}
+h2{color:#ffd166}
+button{font:inherit;border:0;border-radius:14px;padding:9px 18px;background:#ffd166;color:#2a1638;cursor:pointer;box-shadow:0 4px #b9822a;margin:5px}
+button:active{transform:translateY(3px);box-shadow:none}
+button:disabled{opacity:.4}
+#hero{display:flex;justify-content:center;margin:30px 0}#hero svg{width:90px;height:90px}
+#levels{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:18px 0}
+#levels button{min-height:80px;padding:4px}
+small{display:block;font-size:.8rem}
+.hud{display:flex;justify-content:space-between;background:#ffffff14;border-radius:14px;padding:6px 14px;margin:6px 0}
+.hud b{display:block;font-size:1.3rem;color:#ffd166}
+#bar{height:8px;background:#ffffff1f;border-radius:8px;overflow:hidden;margin-bottom:10px}
+#fill{height:100%;background:#b9e769;transition:width .4s}
+#board{direction:ltr;position:relative;width:100%;aspect-ratio:1;background:repeating-conic-gradient(#ffffff0d 0 25%,#ffffff05 0 50%) 0 0/25% 25%;border-radius:14px;touch-action:none;overflow:hidden}
+.p{position:absolute;left:0;top:0;width:12.5%;height:12.5%;padding:3px;transition:transform .22s cubic-bezier(.4,1.3,.6,1);cursor:pointer}
+.p i{display:block;width:100%;height:100%;position:relative;border-radius:30%;transition:transform .2s,opacity .2s}
+.p svg{width:100%;height:100%;pointer-events:none}
+.p.out i{transform:scale(0) rotate(90deg);opacity:0}
+.p.sel i{background:#ffffff40;box-shadow:0 0 0 3px #fff}
+.p.hint i{animation:hint .6s 4 alternate}
+@keyframes hint{to{transform:scale(1.18);background:#ffffff55}}
+.p.h i:after,.p.v i:after{content:"";position:absolute;inset:14%;border-radius:50%;background:repeating-linear-gradient(0deg,#fffc 0 3px,transparent 3px 9px)}
+.p.v i:after{background:repeating-linear-gradient(90deg,#fffc 0 3px,transparent 3px 9px)}
+.p.r i{border-radius:50%;transform:scale(.85);background:conic-gradient(#f45,#fa3,#fe4,#7d4,#39f,#a5e,#f45);box-shadow:inset 0 0 0 5px #fff8}
+.p.r.out i{transform:scale(0)}
+.fly{position:absolute;pointer-events:none;font-size:1.3rem;text-shadow:0 2px 3px #000;animation:fly .8s forwards;z-index:3}
+@keyframes fly{to{translate:0 -45px;opacity:0}}
+.shake{animation:shake .3s}
+@keyframes shake{25%{translate:-6px 2px}75%{translate:6px -2px}}
+#msg{min-height:28px;color:#b9e769}
+#modal{display:none;position:fixed;inset:0;background:#100a1ccc;place-items:center;z-index:5}
+#modal>div{background:#372047;border-radius:22px;padding:24px;width:min(90%,340px)}
+#stars{font-size:3rem;color:#ffd166}
+@media(prefers-reduced-motion:reduce){.shake,.p.hint i{animation:none;outline:3px solid #fff}}
+</style>
+<meta name="theme-color" content="#2a1245">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+</head>
+<body>
+<main>
+<section id="start" class="on">
+ <div id="hero"></div><h1>موسم العنب</h1><p>طابق ٣ فواكه واجمع المحصول</p><br>
+ <button onclick="showLevels()">العب</button>
+</section>
+<section id="map"><h2>اختار المستوى</h2><div id="levels"></div><button onclick="show('start')">الرئيسية</button></section>
+<section id="game">
+ <div class="hud"><span>المستوى<b id="lv"></b></span><span>النقاط<b id="sc"></b></span><span>الهدف<b id="gl"></b></span><span>الحركات<b id="mv"></b></span></div>
+ <div id="bar"><div id="fill"></div></div>
+ <div id="board"></div>
+ <p id="msg" aria-live="polite"></p>
+ <button onclick="hint()">تلميح</button><button id="mute" onclick="toggleMute()"></button><button onclick="showLevels()">المستويات</button>
+</section>
+</main>
+<div id="modal"><div><h2 id="rt"></h2><div id="stars"></div><p id="rp"></p><button id="next">المستوى التالي</button><button onclick="startLevel(level)">إعادة</button><button onclick="showLevels()">المستويات</button></div></div>
+<script>
+/*LOGIC*/
+// منطق اللعبة: مستقل عن الواجهة
+const N=8;
+let uid=1;
+const piece=(t,s=null)=>({t,s,id:uid++});
+const rand=n=>Math.random()*n|0;
+// كل الصفوف والأعمدة المتطابقة (قوس قزح t=-1 لا يطابق)
+function findRuns(g){
+  const out=[];
+  for(const dir of ['h','v'])for(let a=0;a<N;a++){
+    const at=b=>dir==='h'?a*N+b:b*N+a;
+    for(let b=0,e;b<N;b=e){
+      const t=g[at(b)].t;
+      for(e=b+1;e<N&&g[at(e)].t===t;e++);
+      if(t>=0&&e-b>=3)out.push({dir,cells:Array.from({length:e-b},(_,k)=>at(b+k))});
+    }
+  }
+  return out;
+}
+const swap=(g,a,b)=>{[g[a],g[b]]=[g[b],g[a]]};
+// أول حركة ممكنة أو null
+function findMove(g){
+  for(let i=0;i<N*N;i++)for(const j of [i%N<N-1?i+1:-1,i+N<N*N?i+N:-1]){
+    if(j<0)continue;
+    if(g[i].s==='r'||g[j].s==='r')return[i,j];
+    swap(g,i,j);const ok=findRuns(g).length;swap(g,i,j);
+    if(ok)return[i,j];
+  }
+  return null;
+}
+function newBoard(types){
+  let g;
+  do{
+    g=[];
+    for(let i=0;i<N*N;i++){
+      let t;
+      do t=rand(types);
+      while((i%N>1&&g[i-1].t===t&&g[i-2].t===t)||(i>=2*N&&g[i-N].t===t&&g[i-2*N].t===t));
+      g.push(piece(t));
+    }
+  }while(!findMove(g));
+  return g;
+}
+// القطع الخاصة تضيف خلايا جديدة (تفاعل متسلسل)
+function expand(g,set){
+  for(const i of set){ // Set يمر أيضًا على العناصر المضافة
+    const p=g[i];
+    if(p.s==='h')for(let k=0;k<N;k++)set.add((i/N|0)*N+k);
+    if(p.s==='v')for(let k=0;k<N;k++)set.add(k*N+i%N);
+    if(p.s==='r'){
+      const t=g.find(q=>q.t>=0).t;
+      g.forEach((q,k)=>{if(q.t===t)set.add(k)});
+    }
+  }
+  return set;
+}
+// ما الذي يُمسح وما القطع الخاصة التي تتولد
+function matches(g,moved=[]){
+  const runs=findRuns(g),set=new Set(),make=new Map();
+  for(const r of [...runs].sort((a,b)=>b.cells.length-a.cells.length)){
+    r.cells.forEach(i=>set.add(i));
+    const n=r.cells.length;
+    if(n<4)continue;
+    const at=r.cells.find(i=>moved.includes(i))??r.cells[n>>1];
+    if(!make.has(at))make.set(at,n>=5?'r':r.dir);
+  }
+  return{set:expand(g,set),make};
+}
+// مسح ثم سقوط وتوليد؛ يرجع ارتفاع بداية القطع الجديدة
+function collapse(g,set,make,types){
+  for(const i of set)g[i]=make.has(i)?piece(make.get(i)==='r'?-1:g[i].t,make.get(i)):null;
+  const from=new Map();
+  for(let c=0;c<N;c++){
+    let w=N-1;
+    for(let r=N-1;r>=0;r--){const p=g[r*N+c];if(p){g[r*N+c]=null;g[w--*N+c]=p}}
+    for(let r=w;r>=0;r--){const p=piece(rand(types));g[r*N+c]=p;from.set(p.id,r-w-1)}
+  }
+  return from;
+}
+// تبديل قوس قزح
+function rainbowSet(g,a,b){
+  const[r,o]=g[a].s==='r'?[a,b]:[b,a];
+  if(g[o].s==='r')return new Set(g.keys());
+  const set=new Set([r]),t=g[o].t;
+  g.forEach((q,k)=>{if(q.t===t)set.add(k)});
+  g[r].s=null; // حتى لا ينشط مرة ثانية
+  return expand(g,set);
+}
+// خلط حتى لا توجد مطابقات وتوجد حركة
+function shuffle(g,types){
+  for(let n=0;n<300;n++){
+    for(let i=g.length-1;i>0;i--)swap(g,i,rand(i+1));
+    if(!findRuns(g).length&&findMove(g))return g;
+  }
+  return newBoard(types);
+}
+/*END*/
+// المستويات: [أنواع، حركات، هدف]
+const LEVELS=[[4,25,3000],[4,23,3500],[5,25,4000],[5,23,4200],[5,22,4400],[5,21,4600],[6,25,4800],[6,23,4900],[6,22,5000],[6,20,5100]];
+const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms));
+// رسومات الفاكهة
+const leaf='<path d="M21 9q6-10 15-5-4 9-15 5" fill="#6fbf3b"/>';
+const balls=(c,pts)=>pts.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6.5" fill="${c}" stroke="#0004"/><circle cx="${x-2}" cy="${y-2}" r="1.8" fill="#fff8"/>`).join('');
+const FRUIT=[
+ balls('#9b4fd6',[[10,14],[20,14],[30,14],[15,23],[25,23],[20,32]])+leaf,
+ [[13,15],[27,15],[20,22],[13,29],[27,29]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="6" ry="8" fill="#a9e34b" stroke="#4f8a1f" stroke-width="1.5"/>`).join('')+'<path d="M20 12V3h7" stroke="#8b5e34" stroke-width="3" fill="none"/>',
+ '<path d="M20 11C40 0 44 36 20 37C-4 36 0 0 20 11" fill="#ff9a8b"/><path d="M20 11q-8 12 0 26" fill="none" stroke="#d9546b" stroke-width="2"/>'+leaf,
+ '<circle cx="20" cy="22" r="16" fill="#ff8c1a"/><path d="M20 4l2 5 5 1-5 2-2 4-2-4-5-2 5-1z" fill="#3f8f2f"/><path d="M11 24h1m5 7h1m9-4h1m0-9h1" stroke="#ffd09a" stroke-width="3" stroke-linecap="round"/>',
+ '<path d="M2 20q4-2 6-6Q20 3 32 14q2 4 6 6-4 2-6 6Q20 37 8 26q-2-4-6-6" fill="#ffe53b" stroke="#c9a400" stroke-width="1.5"/><path d="M12 15q6-5 12-3" stroke="#fff" stroke-width="3" fill="none"/>',
+ '<path d="M20 38C8 32-2 16 7 9q7-4 13 1 6-5 13-1c9 7-1 23-13 29" fill="#f0304a"/><path d="M11 17h1m8 2h1m7-2h1M15 25h1m9 0h1m-6 6h1" stroke="#ffe27a" stroke-width="2.5" stroke-linecap="round"/><path d="M9 7l8 1 3-7 3 7 8-1-7 7-4-2-4 2z" fill="#4caf3d"/>'
+].map(s=>`<svg viewBox="0 0 40 40">${s}</svg>`);
+// الحفظ
+let save={open:1,stars:[],best:[],mute:false};
+try{Object.assign(save,JSON.parse(localStorage.getItem('grapeSeason'))||{})}catch(e){}
+const persist=()=>{try{localStorage.setItem('grapeSeason',JSON.stringify(save))}catch(e){}};
+// الصوت
+let ac;
+function beep(f,d=.1){
+  if(save.mute)return;
+  try{
+    ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();
+    const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime;
+    o.frequency.value=f;v.gain.setValueAtTime(.07,t);v.gain.exponentialRampToValueAtTime(.001,t+d);
+    o.connect(v).connect(ac.destination);o.start();o.stop(t+d);
+  }catch(e){}
+}
+const muteLabel=()=>$('mute').textContent=save.mute?'تشغيل الصوت':'كتم الصوت';
+function toggleMute(){save.mute=!save.mute;persist();muteLabel()}
+// الشاشات
+let grid,level,types,score,moves,busy,sel,run=0;
+const els=new Map();
+function show(id){
+  run++; // يلغي أي حركة شغالة
+  $('modal').style.display='none';
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));
+}
+function showLevels(){
+  show('map');$('levels').innerHTML='';
+  LEVELS.forEach((_,i)=>{
+    const b=document.createElement('button'),s=save.stars[i]||0;
+    b.disabled=i>=save.open;
+    b.innerHTML=`${i+1}<small>${'★'.repeat(s)+'☆'.repeat(3-s)}</small><small>${save.best[i]||''}</small>`;
+    b.onclick=()=>startLevel(i);$('levels').append(b);
+  });
+}
+function startLevel(i){
+  show('game');level=i;[types,moves]=LEVELS[i];score=0;busy=false;sel=null;
+  grid=newBoard(types);els.clear();$('board').innerHTML='';$('msg').textContent='';
+  draw();hud();muteLabel();
+}
+function hud(){
+  const goal=LEVELS[level][2];
+  $('lv').textContent=level+1;$('sc').textContent=score;$('gl').textContent=goal;$('mv').textContent=moves;
+  $('fill').style.width=Math.min(100,score/goal*100)+'%';
+}
+const pos=(el,r,c)=>el.style.transform=`translate(${c*100}%,${r*100}%)`;
+// رسم اللوحة وتحريك القطع لأماكنها
+function draw(from=new Map()){
+  const alive=new Set(grid.map(p=>p.id));
+  for(const[id,el]of els)if(!alive.has(id)){el.remove();els.delete(id)}
+  grid.forEach((p,i)=>{
+    let el=els.get(p.id);
+    if(!el){
+      el=document.createElement('div');els.set(p.id,el);
+      pos(el,from.get(p.id)??(i/N|0),i%N);$('board').append(el);el.offsetWidth;
+    }
+    const key=p.t+''+p.s;
+    if(el.dataset.k!==key){el.dataset.k=key;el.innerHTML=`<i>${p.s==='r'?'':FRUIT[p.t]}</i>`}
+    el.className='p '+(p.s||'');pos(el,i/N|0,i%N);
+  });
+}
+function fly(i,text){
+  const f=document.createElement('b');f.className='fly';f.textContent=text;
+  f.style.left=Math.min(80,i%N*12.5)+'%';f.style.top=(i/N|0)*12.5+'%';
+  $('board').append(f);setTimeout(()=>f.remove(),800);
+}
+const adjacent=(a,b)=>Math.abs((a/N|0)-(b/N|0))+Math.abs(a%N-b%N)===1;
+function select(i){
+  document.querySelector('.sel')?.classList.remove('sel');sel=i;
+  if(i!==null)els.get(grid[i].id).classList.add('sel');
+}
+// تنفيذ حركة كاملة مع السلاسل
+async function play(a,b){
+  if(busy||!moves)return;
+  busy=true;select(null);const me=run;
+  document.querySelectorAll('.hint').forEach(e=>e.classList.remove('hint'));
+  const rb=grid[a].s==='r'||grid[b].s==='r';
+  swap(grid,a,b);draw();beep(330);await wait(230);if(me!==run)return;
+  let step=rb?{set:rainbowSet(grid,a,b),make:new Map()}:matches(grid,[b,a]);
+  if(!step.set.size){swap(grid,a,b);draw();beep(150,.2);await wait(230);if(me===run)busy=false;return}
+  moves--;
+  for(let chain=1;step.set.size;chain++){
+    const pts=step.set.size*10*(types-3)*chain,first=[...step.set][0];
+    score+=pts;fly(first,'+'+pts+(chain>1?' ×'+chain:''));beep(440+chain*90,.18);
+    if(step.set.size>4){const bd=$('board');bd.classList.remove('shake');bd.offsetWidth;bd.classList.add('shake')}
+    for(const i of step.set)els.get(grid[i].id).classList.add('out');
+    hud();await wait(220);if(me!==run)return;
+    draw(collapse(grid,step.set,step.make,types));await wait(280);if(me!==run)return;
+    step=matches(grid);
+  }
+  const goal=LEVELS[level][2];
+  if(score>=goal)return finish(true);
+  if(!moves)return finish(false);
+  if(!findMove(grid)){$('msg').textContent='مفيش حركات ممكنة، بنخلط اللوحة…';await wait(900);if(me!==run)return;grid=shuffle(grid,types);draw()}
+  busy=false;
+}
+function finish(win){
+  const goal=LEVELS[level][2];
+  if(win)score+=moves*60*(types-3); // مكافأة الحركات المتبقية
+  const stars=!win?0:score>=goal*1.6?3:score>=goal*1.3?2:1;
+  if(win){save.open=Math.max(save.open,Math.min(LEVELS.length,level+2));save.stars[level]=Math.max(save.stars[level]||0,stars)}
+  save.best[level]=Math.max(save.best[level]||0,score);persist();hud();
+  $('rt').textContent=win?'كسبت! المحصول تمام':'الحركات خلصت';
+  $('stars').textContent=win?'★'.repeat(stars)+'☆'.repeat(3-stars):'';
+  $('rp').textContent=`نقاطك ${score} من هدف ${goal}`;
+  $('next').hidden=!win||level===LEVELS.length-1;$('next').onclick=()=>startLevel(level+1);
+  $('modal').style.display='grid';beep(win?880:120,.5);
+}
+function hint(){
+  if(busy)return;
+  const m=findMove(grid);
+  if(m)m.forEach(i=>{const e=els.get(grid[i].id);e.classList.remove('hint');e.offsetWidth;e.classList.add('hint')});
+}
+// الإدخال: سحب أو نقر (ماوس ولمس)
+let down=null;
+const cell=e=>{const r=$('board').getBoundingClientRect(),f=v=>Math.max(0,Math.min(7,v*8|0));return f((e.clientY-r.top)/r.height)*N+f((e.clientX-r.left)/r.width)};
+$('board').onpointerdown=e=>{
+  if(busy)return;
+  down={i:cell(e),x:e.clientX,y:e.clientY};$('board').setPointerCapture(e.pointerId);
+};
+$('board').onpointermove=e=>{
+  if(!down||busy)return;
+  const dx=e.clientX-down.x,dy=e.clientY-down.y;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<$('board').clientWidth/20)return;
+  const a=down.i,h=Math.abs(dx)>Math.abs(dy),b=a+(h?Math.sign(dx):Math.sign(dy)*N);
+  down=null;
+  if(b>=0&&b<N*N&&adjacent(a,b))play(a,b);
+};
+$('board').onpointerup=()=>{
+  if(!down||busy)return;
+  const i=down.i;down=null;
+  if(sel!==null&&adjacent(sel,i))play(sel,i);else select(sel===i?null:i);
+};
+$('board').onpointercancel=()=>down=null;
+$('hero').innerHTML=FRUIT[0];
+</script>
+<script>
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(() => {}));
+}
+</script>
+</body>
+</html>

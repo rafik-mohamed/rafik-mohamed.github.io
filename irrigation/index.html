@@ -1,0 +1,3543 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="منصة هندسية محلية للري والتسميد لمزرعة عنب 10 أفدنة بمسافات زراعة 5×4 متر: حسابات الهيدروليك PVC، تصرف البئر، فحص تعارضات التسميد، وجدول المحابس والورديات." />
+  <title>منصة الري والتسميد</title>
+  <meta name="theme-color" content="#173b32" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="منصة الري" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231c543e'/%3E%3Cpath d='M16 7c-3.5 4.8-6 8.2-6 11a6 6 0 1 0 12 0c0-2.8-2.5-6.2-6-11z' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #f4f5f1;
+      --surface: #ffffff;
+      --surface-alt: #f8f9f6;
+      --surface-sunk: #eef0ea;
+      --border: #d9dfd5;
+      --border-strong: #bfc8ba;
+      --text: #1c241d;
+      --text-muted: #526055;
+      --text-subtle: #6d7b70;
+      --primary: #1c543e;
+      --primary-hover: #143f2e;
+      --primary-soft: #e6f1ec;
+      --secondary: #1e5b68;
+      --secondary-soft: #e6f0f2;
+      --safe: #157347;
+      --safe-bg: #e7f6ee;
+      --safe-border: #b6dfc8;
+      --warn: #a65c08;
+      --warn-bg: #fef4e6;
+      --warn-border: #f1cf9b;
+      --danger: #b42318;
+      --danger-bg: #feeceb;
+      --danger-border: #f2bbb6;
+      --tank-a: #1d4f91;
+      --tank-a-bg: #ebf2fb;
+      --tank-b: #1c543e;
+      --tank-b-bg: #e7f3ed;
+      --tank-c: #9e4710;
+      --tank-c-bg: #fdf1e8;
+      --tank-sep: #5b3b75;
+      --tank-sep-bg: #f2ecf6;
+      --shadow-sm: 0 1px 2px rgba(24, 38, 28, 0.05);
+      --shadow-md: 0 4px 14px rgba(24, 38, 28, 0.07);
+      --radius: 10px;
+      --radius-sm: 7px;
+      --font-sans: "Segoe UI", "Tahoma", "Noto Sans Arabic", "Cairo", "Arial", sans-serif;
+      --font-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 15px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .num {
+      font-family: var(--font-mono);
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-variant-numeric: tabular-nums;
+      display: inline-block;
+    }
+
+    input[type="number"],
+    input.num-input {
+      font-family: var(--font-mono);
+      direction: ltr;
+      unicode-bidi: isolate;
+      text-align: left;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Header */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .topbar-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 9px;
+      background: var(--primary);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .save-status {
+      font-size: 0.75rem;
+      color: var(--text-subtle);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+    }
+
+    .save-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--safe);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--surface-alt);
+      border-color: var(--text-muted);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--secondary);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--secondary-soft);
+      border-color: #b7d2d8;
+      color: var(--secondary);
+    }
+
+    .btn-secondary:hover {
+      background: #d7e7ea;
+      border-color: var(--secondary);
+    }
+
+    .btn-danger-ghost {
+      color: var(--danger);
+      border-color: transparent;
+      background: transparent;
+      padding: 4px 8px;
+    }
+
+    .btn-danger-ghost:hover {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.77rem;
+    }
+
+    #installAppBtn[hidden] { display: none !important; }
+    #installAppBtn { white-space: nowrap; }
+
+    /* Container */
+    .container {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 16px 20px 44px;
+    }
+
+    /* Farm profile strip */
+    .farm-strip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      align-items: end;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .farm-metric {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .farm-metric label,
+    .farm-stat-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .farm-stat-value {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text);
+      padding: 5px 0;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-sans);
+      font-size: 0.87rem;
+      font-weight: 600;
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      background: var(--surface-sunk);
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tab-badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      direction: ltr;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      color: inherit;
+    }
+
+    .tab-btn:not(.active) .tab-badge.alert {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid var(--danger-border);
+    }
+
+    .tab-btn:not(.active) .tab-badge.ok {
+      background: var(--safe-bg);
+      color: var(--safe);
+      border: 1px solid var(--safe-border);
+    }
+
+    .tab-btn:not(.active) .tab-badge.warn {
+      background: var(--warn-bg);
+      color: var(--warn);
+      border: 1px solid var(--warn-border);
+    }
+
+    /* Panels */
+    .module-panel {
+      display: none;
+    }
+
+    .module-panel.active {
+      display: block;
+    }
+
+    .module-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .module-header h2 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .module-desc {
+      margin: 2px 0 0;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .print-only-header {
+      display: none;
+    }
+
+    /* Cards & Layout Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.2fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .grid-equal {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card + .card {
+      margin-top: 16px;
+    }
+
+    .card-title {
+      margin: 0 0 12px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 9px;
+      border-bottom: 1px solid var(--surface-sunk);
+    }
+
+    /* Forms */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .field-hint {
+      font-size: 0.72rem;
+      color: var(--text-subtle);
+      font-weight: 400;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 8px 10px;
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--secondary);
+      box-shadow: 0 0 0 3px rgba(30, 91, 104, 0.14);
+    }
+
+    input:disabled {
+      background: var(--surface-sunk);
+      color: var(--text-subtle);
+    }
+
+    .input-group {
+      display: flex;
+      align-items: stretch;
+    }
+
+    .input-group input {
+      border-top-left-radius: 0;
+      border-bottom-left-radius: 0;
+      border-left: 0;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .input-unit {
+      display: inline-flex;
+      align-items: center;
+      padding: 0 10px;
+      font-size: 0.78rem;
+      font-family: var(--font-mono);
+      direction: ltr;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-strong);
+      border-top-left-radius: var(--radius-sm);
+      border-bottom-left-radius: var(--radius-sm);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-sunk);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .segmented button {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .segmented button.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Diameter pills */
+    .dn-selector {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .dn-pill {
+      padding: 8px 4px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .dn-pill:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .dn-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .dn-pill .dn-val {
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 700;
+      direction: ltr;
+      display: block;
+    }
+
+    .dn-pill .dn-sub {
+      font-size: 0.68rem;
+      opacity: 0.82;
+      display: block;
+    }
+
+    /* Result KPI strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .kpi {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+      position: relative;
+    }
+
+    .kpi.safe {
+      background: var(--safe-bg);
+      border-color: var(--safe-border);
+    }
+
+    .kpi.warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+    }
+
+    .kpi.danger {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+    }
+
+    .kpi-label {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .kpi-val-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .kpi-val {
+      font-family: var(--font-mono);
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+      user-select: all;
+    }
+
+    .kpi.safe .kpi-val { color: var(--safe); }
+    .kpi.warn .kpi-val { color: var(--warn); }
+    .kpi.danger .kpi-val { color: var(--danger); }
+
+    .kpi-unit {
+      font-family: var(--font-mono);
+      direction: ltr;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .kpi-sub {
+      font-size: 0.73rem;
+      color: var(--text-subtle);
+      margin-top: 3px;
+    }
+
+    .copy-btn {
+      border: 0;
+      background: transparent;
+      color: var(--text-subtle);
+      padding: 2px 5px;
+      border-radius: 4px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.7rem;
+      font-family: var(--font-sans);
+    }
+
+    .copy-btn:hover {
+      background: rgba(0, 0, 0, 0.06);
+      color: var(--text);
+    }
+
+    /* Callout Alerts */
+    .alert {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      margin-bottom: 12px;
+    }
+
+    .alert-icon {
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .alert.safe {
+      background: var(--safe-bg);
+      border-color: var(--safe-border);
+      color: #0f5132;
+    }
+
+    .alert.warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: #7c4305;
+    }
+
+    .alert.danger {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: #841811;
+    }
+
+    .alert.info {
+      background: var(--secondary-soft);
+      border-color: #b7d2d8;
+      color: #16444e;
+    }
+
+    .alert strong {
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      background: var(--surface);
+    }
+
+    th {
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-weight: 700;
+      text-align: right;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      font-size: 0.78rem;
+    }
+
+    td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--surface-sunk);
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    tbody tr.selectable {
+      cursor: pointer;
+    }
+
+    tbody tr.selectable:hover {
+      background: var(--surface-alt);
+    }
+
+    tbody tr.selected-row {
+      background: var(--primary-soft);
+    }
+
+    tbody tr.selected-row td:first-child {
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    tfoot td {
+      background: var(--surface-alt);
+      font-weight: 700;
+      border-top: 2px solid var(--border);
+      padding: 9px 10px;
+    }
+
+    /* Status Pill */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .pill.safe { background: var(--safe-bg); color: var(--safe); border: 1px solid var(--safe-border); }
+    .pill.warn { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-border); }
+    .pill.danger { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger-border); }
+    .pill.neutral { background: var(--surface-sunk); color: var(--text-muted); border: 1px solid var(--border); }
+    .pill.tank-a { background: var(--tank-a-bg); color: var(--tank-a); border: 1px solid #c3d6ee; }
+    .pill.tank-b { background: var(--tank-b-bg); color: var(--tank-b); border: 1px solid #b6dac8; }
+    .pill.tank-c { background: var(--tank-c-bg); color: var(--tank-c); border: 1px solid #ecc6ad; }
+    .pill.tank-sep { background: var(--tank-sep-bg); color: var(--tank-sep); border: 1px solid #d5c2e2; }
+
+    /* Nutrient Progress Bars */
+    .nutrient-list {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .nutrient-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 10px;
+    }
+
+    .nutrient-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .nutrient-bar-bg {
+      height: 7px;
+      background: var(--surface-sunk);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 5px 0;
+    }
+
+    .nutrient-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--primary);
+      transition: width 0.25s ease;
+    }
+
+    .nutrient-bar-fill.over {
+      background: var(--warn);
+    }
+
+    .nutrient-meta {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    /* Tank Separation Grid */
+    .tank-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .tank-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .tank-head {
+      padding: 8px 11px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .tank-box.tank-a .tank-head { background: var(--tank-a-bg); color: var(--tank-a); }
+    .tank-box.tank-b .tank-head { background: var(--tank-b-bg); color: var(--tank-b); }
+    .tank-box.tank-c .tank-head { background: var(--tank-c-bg); color: var(--tank-c); }
+    .tank-box.tank-sep .tank-head { background: var(--tank-sep-bg); color: var(--tank-sep); }
+
+    .tank-body {
+      padding: 9px 11px;
+      font-size: 0.8rem;
+      min-height: 76px;
+    }
+
+    .tank-body ul {
+      margin: 0;
+      padding: 0 16px 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .tank-empty {
+      color: var(--text-subtle);
+      font-size: 0.76rem;
+      font-style: italic;
+    }
+
+    /* Inline SVG Containers */
+    .svg-box {
+      width: 100%;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .svg-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Custom fertilizer row */
+    .inline-add {
+      display: grid;
+      grid-template-columns: 1.4fr 0.7fr 0.7fr 0.7fr 0.7fr 0.7fr 0.9fr auto;
+      gap: 7px;
+      align-items: end;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border-strong);
+    }
+
+    /* Formula note */
+    .formula-box {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .formula-code {
+      font-family: var(--font-mono);
+      direction: ltr;
+      unicode-bidi: isolate;
+      color: var(--text);
+      font-size: 0.78rem;
+      background: var(--surface);
+      padding: 2px 7px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+
+    /* Compact checkbox */
+    .check-input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #1c241d;
+      color: #ffffff;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Modal/hidden file input */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+
+    /* Print Styles */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+
+      body {
+        background: #ffffff !important;
+        color: #111111 !important;
+        font-size: 10.5px;
+      }
+
+      .topbar,
+      .tabs,
+      .no-print,
+      .copy-btn,
+      .inline-add,
+      .toast {
+        display: none !important;
+      }
+
+      .container {
+        max-width: 100%;
+        padding: 0;
+      }
+
+      .print-only-header {
+        display: flex !important;
+        justify-content: space-between;
+        align-items: flex-start;
+        border-bottom: 2px solid #1c543e;
+        padding-bottom: 8px;
+        margin-bottom: 12px;
+      }
+
+      .print-only-header h1 {
+        margin: 0;
+        font-size: 16px;
+        color: #1c543e;
+      }
+
+      .farm-strip {
+        box-shadow: none;
+        border-color: #bfc8ba;
+        margin-bottom: 10px;
+        padding: 8px 10px;
+      }
+
+      .module-panel {
+        display: block !important;
+        page-break-inside: avoid;
+        break-inside: avoid;
+        margin-bottom: 16px;
+        padding-bottom: 10px;
+        border-bottom: 1px dashed #bfc8ba;
+      }
+
+      .card {
+        box-shadow: none !important;
+        border-color: #cbd3c7 !important;
+        padding: 10px 12px;
+      }
+
+      .grid-2,
+      .grid-equal {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .tank-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+
+      .nutrient-list {
+        grid-template-columns: repeat(5, 1fr);
+      }
+
+      input, select {
+        border: 1px solid #cbd3c7 !important;
+        padding: 3px 6px !important;
+        font-size: 10px !important;
+      }
+
+      .print-signature {
+        display: flex !important;
+        justify-content: space-between;
+        margin-top: 18px;
+        padding-top: 10px;
+        border-top: 1px solid #bfc8ba;
+        font-size: 10.5px;
+      }
+    }
+
+    .print-signature {
+      display: none;
+    }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      .grid-2,
+      .grid-equal {
+        grid-template-columns: 1fr;
+      }
+      .tank-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .nutrient-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .kpi-grid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .inline-add {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 600px) {
+      .topbar-inner {
+        padding: 10px 14px;
+      }
+      .container {
+        padding: 12px 14px 36px;
+      }
+      .form-grid,
+      .form-grid-3,
+      .kpi-grid,
+      .kpi-grid-3,
+      .kpi-grid-4 {
+        grid-template-columns: 1fr;
+      }
+      .dn-selector {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .tank-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+            <path d="M8 14s1.5 2 4 2 4-2 4-2"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>منصة هندسية للري والتسميد — مزرعة العنب</h1>
+          <div class="brand-sub">حسابات هيدروليك PVC • تصرف البئر • فحص التسميد • توزيع المحابس والورديات</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-primary" id="installAppBtn" hidden>تثبيت التطبيق</button>
+        <span class="save-status" id="saveStatus" title="يتم الحفظ تلقائياً في المتصفح (LocalStorage)">
+          <span class="save-dot"></span>
+          <span id="saveStatusText">محفوظ محلياً</span>
+        </span>
+        <button type="button" class="btn" id="btnExportJson" title="تصدير نسخة احتياطية JSON">تصدير JSON</button>
+        <button type="button" class="btn" id="btnImportJson" title="استيراد نسخة احتياطية JSON">استيراد</button>
+        <input type="file" id="importFileInput" accept=".json" class="sr-only" />
+        <button type="button" class="btn" id="btnResetDefaults" title="إعادة القيم الافتراضية">إعادة الضبط</button>
+        <button type="button" class="btn btn-primary" id="btnPrintReport">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+          طباعة / تصدير التقرير
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Print Header -->
+    <div class="print-only-header">
+      <div>
+        <h1>تقرير هندسي — الري والتسميد (مزرعة العنب)</h1>
+        <div style="color:#526055; margin-top:2px;">المساحة: <span class="num" id="printArea">10</span> فدان | مسافات الزراعة: <span class="num" id="printSpacing">5 × 4 m</span> | إجمالي الأشجار النظري: <span class="num" id="printVines">2100</span> شجرة</div>
+      </div>
+      <div style="text-align:left; font-size:10px; color:#526055;">
+        <div>تاريخ التقرير: <span class="num" id="printDate"></span></div>
+        <div>نظام محلي بدون خادم خارجي</div>
+      </div>
+    </div>
+
+    <!-- Farm Profile Bar -->
+    <section class="farm-strip" aria-label="بيانات المزرعة الأساسية">
+      <div class="farm-metric">
+        <label for="farmArea">مساحة المزرعة (فدان مصري)</label>
+        <input type="number" id="farmArea" min="0.5" max="1000" step="0.5" value="10" />
+      </div>
+      <div class="farm-metric">
+        <label for="spacingRow">مسافة بين الصفوف (متر)</label>
+        <input type="number" id="spacingRow" min="1" max="15" step="0.5" value="5" />
+      </div>
+      <div class="farm-metric">
+        <label for="spacingTree">مسافة بين الأشجار (متر)</label>
+        <input type="number" id="spacingTree" min="1" max="15" step="0.5" value="4" />
+      </div>
+      <div class="farm-metric">
+        <span class="farm-stat-label">المساحة الإجمالية</span>
+        <span class="farm-stat-value"><span class="num" id="statTotalSqm">42,000</span> م²</span>
+      </div>
+      <div class="farm-metric">
+        <span class="farm-stat-label">عدد الأشجار / فدان</span>
+        <span class="farm-stat-value"><span class="num" id="statVinesPerFeddan">210</span> شجرة</span>
+      </div>
+      <div class="farm-metric">
+        <span class="farm-stat-label">إجمالي الأشجار (نظري)</span>
+        <span class="farm-stat-value"><span class="num" id="statTotalVines">2,100</span> شجرة</span>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs" role="tablist" aria-label="أقسام المنصة">
+      <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="hydraulics" id="tab-hydraulics">
+        1. حاسبة مواسير PVC
+        <span class="tab-badge ok" id="badgeHydraulics">--</span>
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="well" id="tab-well">
+        2. تصرف البئر بالزمن
+        <span class="tab-badge" id="badgeWell">--</span>
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="fertigation" id="tab-fertigation">
+        3. فحص التسميد (Fertigation Guard)
+        <span class="tab-badge ok" id="badgeFertigation">0 تعارض</span>
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="valves" id="tab-valves">
+        4. جدول المحابس والورديات
+        <span class="tab-badge" id="badgeValves">4 محابس</span>
+      </button>
+    </nav>
+
+    <!-- ================================================================
+         MODULE 1: PVC HYDRAULICS CALCULATOR
+    ================================================================= -->
+    <section class="module-panel active" id="panel-hydraulics" role="tabpanel" aria-labelledby="tab-hydraulics">
+      <div class="module-header">
+        <div>
+          <h2>الحاسبة الهيدروليكية لمواسير PVC (Hazen-Williams)</h2>
+          <p class="module-desc">حساب سرعة السريان وفواقد الاحتكاك مع تنبيه حدود السرعة الآمنة ومقارنة جميع الأقطار القياسية.</p>
+        </div>
+        <button type="button" class="btn btn-secondary no-print" id="btnPullWellFlow">
+          استخدام تصرف البئر المحسوب (<span class="num" id="pullWellFlowVal">51.0</span> m³/h)
+        </button>
+      </div>
+
+      <div class="grid-2">
+        <!-- Inputs -->
+        <div class="card">
+          <h3 class="card-title">بيانات الخط والماسورة</h3>
+
+          <div class="field" style="margin-bottom:12px;">
+            <label>اختيار القطر الخارجي الاسمي (مم) <span class="field-hint">UPVC قياسي</span></label>
+            <div class="dn-selector" id="dnSelector">
+              <button type="button" class="dn-pill" data-od="63"><span class="dn-val">63</span><span class="dn-sub">≈ 2"</span></button>
+              <button type="button" class="dn-pill" data-od="75"><span class="dn-val">75</span><span class="dn-sub">≈ 2.5"</span></button>
+              <button type="button" class="dn-pill" data-od="90"><span class="dn-val">90</span><span class="dn-sub">≈ 3"</span></button>
+              <button type="button" class="dn-pill active" data-od="110"><span class="dn-val">110</span><span class="dn-sub">≈ 4"</span></button>
+              <button type="button" class="dn-pill" data-od="160"><span class="dn-val">160</span><span class="dn-sub">≈ 6"</span></button>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="pvcPn">درجة الضغط (PN) <span class="field-hint">لتقدير السماكة</span></label>
+              <select id="pvcPn">
+                <option value="PN6">PN 6 (SDR 33 — جدار رفيع)</option>
+                <option value="PN10" selected>PN 10 (SDR 21 — شائع بالري)</option>
+                <option value="PN16">PN 16 (SDR 13.6 — ضغط عالي)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="pvcId">
+                <span>القطر الداخلي الفعلي (ID)</span>
+                <span class="pill neutral" id="idModeBadge">قياسي تقريبي</span>
+              </label>
+              <div class="input-group">
+                <input type="number" id="pvcId" min="10" max="500" step="0.1" value="99.4" />
+                <span class="input-unit">mm</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="pvcFlow">التصرف (Q)</label>
+              <div class="input-group">
+                <input type="number" id="pvcFlow" min="0.1" max="2000" step="0.5" value="45" />
+                <span class="input-unit">m³/h</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="pvcLength">طول الخط (L)</label>
+              <div class="input-group">
+                <input type="number" id="pvcLength" min="1" max="10000" step="5" value="250" />
+                <span class="input-unit">m</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="pvcC">معامل الخشونة (C) <span class="field-hint">PVC جديد = 150</span></label>
+              <input type="number" id="pvcC" min="80" max="160" step="1" value="150" />
+            </div>
+
+            <div class="field">
+              <label for="pvcMinor">فواقد ثانوية (قطع ومحابس) <span class="field-hint">نسبة مئوية</span></label>
+              <div class="input-group">
+                <input type="number" id="pvcMinor" min="0" max="40" step="1" value="10" />
+                <span class="input-unit">%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="formula-box">
+            <span>معادلة Hazen-Williams (وحدات SI):</span>
+            <span class="formula-code">hf = 10.67 × L × Q¹·⁸⁵² / (C¹·⁸⁵² × D⁴·⁸⁷⁰⁴)</span>
+          </div>
+        </div>
+
+        <!-- Results -->
+        <div class="card">
+          <h3 class="card-title">
+            <span>النتائج الهيدروليكية</span>
+            <span class="pill safe" id="hydStatusPill">آمن</span>
+          </h3>
+
+          <div id="hydAlert" class="alert safe" role="status">
+            <span class="alert-icon" id="hydAlertIcon"></span>
+            <div>
+              <strong id="hydAlertTitle">السرعة ضمن الحد الآمن</strong>
+              <span id="hydAlertText">--</span>
+            </div>
+          </div>
+
+          <div class="kpi-grid-3">
+            <div class="kpi" id="kpiVelocity">
+              <div class="kpi-label">
+                <span>سرعة السريان (V)</span>
+                <button type="button" class="copy-btn no-print" data-copy-target="outVelocity" title="نسخ الرقم">نسخ</button>
+              </div>
+              <div class="kpi-val-row">
+                <span class="kpi-val" id="outVelocity">0.00</span>
+                <span class="kpi-unit">m/s</span>
+              </div>
+              <div class="kpi-sub">الآمن ≤ <span class="num">1.5</span> | الأقصى <span class="num">2.0</span></div>
+            </div>
+
+            <div class="kpi">
+              <div class="kpi-label">
+                <span>فواقد الاحتكاك (hf)</span>
+                <button type="button" class="copy-btn no-print" data-copy-target="outHeadLoss" title="نسخ الرقم">نسخ</button>
+              </div>
+              <div class="kpi-val-row">
+                <span class="kpi-val" id="outHeadLoss">0.00</span>
+                <span class="kpi-unit">m</span>
+              </div>
+              <div class="kpi-sub">إجمالي شامل الثانوي: <span class="num" id="outTotalHeadLoss">0.00</span> m</div>
+            </div>
+
+            <div class="kpi">
+              <div class="kpi-label">
+                <span>هبوط الضغط (ΔP)</span>
+                <button type="button" class="copy-btn no-print" data-copy-target="outPressureDrop" title="نسخ الرقم">نسخ</button>
+              </div>
+              <div class="kpi-val-row">
+                <span class="kpi-val" id="outPressureDrop">0.00</span>
+                <span class="kpi-unit">bar</span>
+              </div>
+              <div class="kpi-sub">شامل الثانوي: <span class="num" id="outTotalPressureDrop">0.00</span> bar</div>
+            </div>
+          </div>
+
+          <!-- Inline SVG Velocity Gauge -->
+          <div class="svg-box" aria-label="مؤشر سرعة السريان">
+            <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--text-muted); margin-bottom:6px;">
+              <strong>مؤشر أمان سرعة السريان داخل الماسورة</strong>
+              <span>معدل الفاقد: <span class="num" id="outSlope100">0.00</span> m / 100m &nbsp;|&nbsp; مساحة المقطع: <span class="num" id="outAreaCm2">0.0</span> cm²</span>
+            </div>
+            <svg id="velocityGaugeSvg" dir="ltr" style="direction:ltr;" viewBox="0 0 600 76" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="مقياس السرعة"></svg>
+          </div>
+
+          <div style="font-size:0.78rem; color:var(--text-muted); display:flex; flex-wrap:wrap; gap:14px;">
+            <span>التصرف باللتر/ثانية: <strong class="num" id="outFlowLs">0.00</strong> L/s</span>
+            <span>فقد الاحتكاك لكل 1000م: <strong class="num" id="outSlope1000">0.00</strong> m/km</span>
+            <span>تقدير جدار الماسورة: <strong class="num" id="outWallMm">5.3</strong> <span id="outWallUnit">mm</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Diameter Comparison Table -->
+      <div class="card" style="margin-top:16px;">
+        <h3 class="card-title">
+          <span>مقارنة الأقطار القياسية عند نفس التصرف (<span class="num" id="cmpFlow">45</span> m³/h) والطول (<span class="num" id="cmpLen">250</span> m)</span>
+          <span class="field-hint no-print">انقر على أي صف لاختيار القطر</span>
+        </h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>القطر الاسمي (OD)</th>
+                <th>القطر الداخلي (ID)</th>
+                <th>السرعة (m/s)</th>
+                <th>فقد الاحتكاك (m)</th>
+                <th>إجمالي شامل الثانوي (m)</th>
+                <th>هبوط الضغط (bar)</th>
+                <th>التقييم</th>
+              </tr>
+            </thead>
+            <tbody id="pvcComparisonBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 2: WELL FLOW RATE CALIBRATION
+    ================================================================= -->
+    <section class="module-panel" id="panel-well" role="tabpanel" aria-labelledby="tab-well">
+      <div class="module-header">
+        <div>
+          <h2>حاسبة تصرف البئر بالزمن (معايرة العداد الميكانيكي)</h2>
+          <p class="module-desc">احسب التصرف الفعلي للبئر من فرق قراءة العداد الميكانيكي والزمن المستغرق، وحصة الفدان والشجرة في الوردية.</p>
+        </div>
+        <button type="button" class="btn btn-primary no-print" id="btnSyncWellToAll">
+          تطبيق التصرف على الحاسبة وجدول المحابس
+        </button>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="card-title">قراءات العداد وزمن الاختبار</h3>
+          <div class="form-grid">
+            <div class="field">
+              <label for="meterStart">قراءة العداد الابتدائية (R₁)</label>
+              <div class="input-group">
+                <input type="number" id="meterStart" min="0" step="0.1" value="12450.0" />
+                <span class="input-unit">m³</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="meterEnd">قراءة العداد النهائية (R₂)</label>
+              <div class="input-group">
+                <input type="number" id="meterEnd" min="0" step="0.1" value="12458.5" />
+                <span class="input-unit">m³</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="wellTimeVal">الزمن المستغرق للاختبار</label>
+              <input type="number" id="wellTimeVal" min="0.1" step="0.5" value="10" />
+            </div>
+
+            <div class="field">
+              <label>وحدة الزمن</label>
+              <div class="segmented" style="height:37px; width:100%;">
+                <button type="button" id="timeUnitSec" data-unit="sec" style="flex:1;">ثانية</button>
+                <button type="button" id="timeUnitMin" data-unit="min" class="active" style="flex:1;">دقيقة</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="shiftDurationH">زمن الوردية الواحدة</label>
+              <div class="input-group">
+                <input type="number" id="shiftDurationH" min="0.25" max="24" step="0.25" value="1.5" />
+                <span class="input-unit">h</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="shiftAreaFeddan">المساحة المروية في الوردية</label>
+              <div class="input-group">
+                <input type="number" id="shiftAreaFeddan" min="0.25" max="500" step="0.25" value="2.5" />
+                <span class="input-unit">فدان</span>
+              </div>
+            </div>
+
+            <div class="field full">
+              <label for="irrEfficiency">كفاءة نظام الري بالتنقيط (%) <span class="field-hint">شائع في العنب 85–92%</span></label>
+              <div class="input-group">
+                <input type="number" id="irrEfficiency" min="40" max="100" step="1" value="90" />
+                <span class="input-unit">%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="formula-box">
+            <span>المعادلة:</span>
+            <span class="formula-code">Q (m³/h) = (R₂ − R₁) ÷ (t_min / 60)</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">النتائج الفعلية للتصرف وحصة الفدان</h3>
+
+          <div id="wellAlert" class="alert info" style="display:none;" role="alert">
+            <span class="alert-icon">!</span>
+            <div>
+              <strong id="wellAlertTitle">تحقق من المدخلات</strong>
+              <span id="wellAlertText"></span>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi safe">
+              <div class="kpi-label">
+                <span>التصرف الفعلي للبئر (Q)</span>
+                <button type="button" class="copy-btn no-print" data-copy-target="outWellFlow">نسخ</button>
+              </div>
+              <div class="kpi-val-row">
+                <span class="kpi-val" id="outWellFlow">51.00</span>
+                <span class="kpi-unit">m³/h</span>
+              </div>
+              <div class="kpi-sub"><span class="num" id="outWellFlowLs">14.17</span> L/s &nbsp;|&nbsp; <span class="num" id="outWellFlowLpm">850</span> L/min</div>
+            </div>
+
+            <div class="kpi">
+              <div class="kpi-label">
+                <span>حصة الفدان في الوردية (إجمالي)</span>
+                <button type="button" class="copy-btn no-print" data-copy-target="outWaterPerFeddan">نسخ</button>
+              </div>
+              <div class="kpi-val-row">
+                <span class="kpi-val" id="outWaterPerFeddan">30.60</span>
+                <span class="kpi-unit">m³/فدان</span>
+              </div>
+              <div class="kpi-sub">الصافي الفعلي (<span class="num" id="outEffLabel">90</span>%): <span class="num" id="outNetPerFeddan">27.54</span> m³/فدان</div>
+            </div>
+
+            <div class="kpi">
+              <div class="kpi-label">
+                <span>إجمالي مياه الوردية</span>
+                <button type="button" class="copy-btn no-print" data-copy-target="outShiftVolume">نسخ</button>
+              </div>
+              <div class="kpi-val-row">
+                <span class="kpi-val" id="outShiftVolume">76.50</span>
+                <span class="kpi-unit">m³</span>
+              </div>
+              <div class="kpi-sub">الحجم المقاس في الاختبار: <span class="num" id="outTestVol">8.50</span> m³</div>
+            </div>
+
+            <div class="kpi">
+              <div class="kpi-label">
+                <span>حصة الشجرة الواحدة / وردية</span>
+                <button type="button" class="copy-btn no-print" data-copy-target="outWaterPerVine">نسخ</button>
+              </div>
+              <div class="kpi-val-row">
+                <span class="kpi-val" id="outWaterPerVine">145.7</span>
+                <span class="kpi-unit">L/شجرة</span>
+              </div>
+              <div class="kpi-sub">عمق الري المكافئ: <span class="num" id="outIrrDepth">7.29</span> mm</div>
+            </div>
+          </div>
+
+          <div class="svg-box" style="margin-bottom:0;">
+            <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:6px;">
+              <strong>ملخص زمني لتغطية المزرعة بالكامل (<span class="num" id="wellFarmAreaLbl">10</span> فدان)</strong>
+            </div>
+            <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; font-size:0.84rem;">
+              <div>
+                <div style="color:var(--text-subtle); font-size:0.74rem;">عدد الورديات المطلوب</div>
+                <strong class="num" id="outShiftsNeeded">4</strong> وردية
+              </div>
+              <div>
+                <div style="color:var(--text-subtle); font-size:0.74rem;">إجمالي ساعات ضخ المزرعة</div>
+                <strong class="num" id="outTotalPumpHours">6.0</strong> ساعة
+              </div>
+              <div>
+                <div style="color:var(--text-subtle); font-size:0.74rem;">إجمالي المياه اليومية</div>
+                <strong class="num" id="outDailyTotalWater">306.0</strong> m³
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 3: FERTIGATION GUARD
+    ================================================================= -->
+    <section class="module-panel" id="panel-fertigation" role="tabpanel" aria-labelledby="tab-fertigation">
+      <div class="module-header">
+        <div>
+          <h2>أداة مراجعة وفحص التسميد (Fertigation Guard)</h2>
+          <p class="module-desc">أدخل وحدات التسميد المطلوبة واختر الأسمدة لفحص التعارضات الكيميائية والترسيب واقتراح تقسيم الخزانات (A / B / حامض).</p>
+        </div>
+        <div class="toolbar-group no-print">
+          <button type="button" class="btn btn-sm" id="btnPresetSafe">نموذج عنب آمن</button>
+          <button type="button" class="btn btn-sm btn-secondary" id="btnPresetConflict">اختبار تعارض (Ca + P + SO₄)</button>
+        </div>
+      </div>
+
+      <!-- Target Units & Progress -->
+      <div class="card">
+        <h3 class="card-title">
+          <span>1. وحدات التسميد المطلوبة (كجم عنصر صافي / فدان في الدفعة)</span>
+          <span class="field-hint">تتم المقارنة تلقائياً بما توفره الأسمدة المختارة أدناه</span>
+        </h3>
+        <div class="form-grid-3" style="grid-template-columns: repeat(5, minmax(0, 1fr));">
+          <div class="field">
+            <label for="targetN">نيتروجين (N)</label>
+            <input type="number" id="targetN" min="0" step="0.1" value="1.5" />
+          </div>
+          <div class="field">
+            <label for="targetP">فوسفور (P₂O₅)</label>
+            <input type="number" id="targetP" min="0" step="0.1" value="0.8" />
+          </div>
+          <div class="field">
+            <label for="targetK">بوتاسيوم (K₂O)</label>
+            <input type="number" id="targetK" min="0" step="0.1" value="2.0" />
+          </div>
+          <div class="field">
+            <label for="targetCa">كالسيوم (CaO)</label>
+            <input type="number" id="targetCa" min="0" step="0.1" value="1.0" />
+          </div>
+          <div class="field">
+            <label for="targetMg">مغنيسيوم (MgO)</label>
+            <input type="number" id="targetMg" min="0" step="0.1" value="0.5" />
+          </div>
+        </div>
+
+        <div class="nutrient-list" id="nutrientBars"></div>
+      </div>
+
+      <!-- Compatibility Verdict & Tank Split -->
+      <div class="card">
+        <div class="toolbar-row" style="margin-bottom:10px;">
+          <h3 class="card-title" style="margin:0; padding:0; border:0;">2. نتيجة فحص التعارض الكيميائي وتوزيع الخزانات</h3>
+          <div class="segmented no-print">
+            <button type="button" id="mixModeSingle" class="active" data-mode="single">فحص الخلط في خزان واحد</button>
+            <button type="button" id="mixModeSplit" data-mode="split">وضع الفصل الموصى به (A / B / C)</button>
+          </div>
+        </div>
+
+        <div id="fertigationAlerts"></div>
+
+        <div class="tank-grid" id="tankPlanGrid"></div>
+      </div>
+
+      <!-- Fertilizer Selection Table -->
+      <div class="card">
+        <h3 class="card-title">
+          <span>3. جدول الأسمدة المختارة (الكمية كجم / فدان)</span>
+          <span class="field-hint">إجمالي المزرعة يُحسب تلقائياً لـ <span class="num" id="fertFarmArea">10</span> فدان</span>
+        </h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:42px;">تفعيل</th>
+                <th>السماد / المركب</th>
+                <th>التركيب (% وزني)</th>
+                <th style="width:125px;">الكمية (kg/فدان)</th>
+                <th>الإجمالي (kg للمزرعة)</th>
+                <th>الخزان الآمن</th>
+                <th class="no-print" style="width:46px;"></th>
+              </tr>
+            </thead>
+            <tbody id="fertilizerTableBody"></tbody>
+          </table>
+        </div>
+
+        <!-- Add Custom Fertilizer -->
+        <div class="inline-add no-print">
+          <div class="field">
+            <label for="custName">إضافة سماد مخصص</label>
+            <input type="text" id="custName" placeholder="مثال: سلفات نشادر" />
+          </div>
+          <div class="field">
+            <label for="custN">N%</label>
+            <input type="number" id="custN" min="0" max="100" step="0.5" value="0" />
+          </div>
+          <div class="field">
+            <label for="custP">P₂O₅%</label>
+            <input type="number" id="custP" min="0" max="100" step="0.5" value="0" />
+          </div>
+          <div class="field">
+            <label for="custK">K₂O%</label>
+            <input type="number" id="custK" min="0" max="100" step="0.5" value="0" />
+          </div>
+          <div class="field">
+            <label for="custCa">CaO%</label>
+            <input type="number" id="custCa" min="0" max="100" step="0.5" value="0" />
+          </div>
+          <div class="field">
+            <label for="custMg">MgO%</label>
+            <input type="number" id="custMg" min="0" max="100" step="0.5" value="0" />
+          </div>
+          <div class="field">
+            <label for="custGroup">المجموعة الكيميائية</label>
+            <select id="custGroup">
+              <option value="neutral">متعادل / آمن</option>
+              <option value="ca">كالسيوم (Ca)</option>
+              <option value="p">فوسفور (P)</option>
+              <option value="so4">كبريتات (SO₄)</option>
+              <option value="mg">مغنيسيوم (Mg)</option>
+              <option value="acid">حامض قوي</option>
+              <option value="humic">هيوميك / عضوي</option>
+              <option value="chelate">عناصر مخلبية</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-primary" id="btnAddCustomFert">+ إضافة</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 4: VALVE & SHIFT SCHEDULING
+    ================================================================= -->
+    <section class="module-panel" id="panel-valves" role="tabpanel" aria-labelledby="tab-valves">
+      <div class="module-header">
+        <div>
+          <h2>جدول توزيع المحابس والورديات</h2>
+          <p class="module-desc">تقسيم الـ <span class="num" id="valveDescArea">10</span> أفدنة على محابس وبلوكات مع تعديل أزمنة التشغيل وحساب المياه المضافة لكل وردية وإجمالي المزرعة.</p>
+        </div>
+        <div class="toolbar-group no-print">
+          <div class="segmented">
+            <button type="button" id="valveFlowAuto" class="active" data-flowmode="auto">توزيع تصرف البئر تلقائياً</button>
+            <button type="button" id="valveFlowManual" data-flowmode="manual">تصرف يدوي لكل محبس</button>
+          </div>
+          <button type="button" class="btn btn-sm" id="btnEqualSplit">توزيع المساحة بالتساوي</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btnAddValve">+ إضافة محبس</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid-4">
+        <div class="kpi" id="kpiTotalValveArea">
+          <div class="kpi-label">إجمالي مساحة المحابس</div>
+          <div class="kpi-val-row">
+            <span class="kpi-val" id="outValveSumArea">10.00</span>
+            <span class="kpi-unit">فدان</span>
+          </div>
+          <div class="kpi-sub" id="outValveAreaStatus">مطابق لمساحة المزرعة</div>
+        </div>
+
+        <div class="kpi">
+          <div class="kpi-label">إجمالي المياه اليومية</div>
+          <div class="kpi-val-row">
+            <span class="kpi-val" id="outValveTotalWater">306.0</span>
+            <span class="kpi-unit">m³</span>
+          </div>
+          <div class="kpi-sub">متوسط الفدان: <span class="num" id="outValveAvgPerFeddan">30.6</span> m³/فدان</div>
+        </div>
+
+        <div class="kpi">
+          <div class="kpi-label">إجمالي زمن تشغيل الورديات</div>
+          <div class="kpi-val-row">
+            <span class="kpi-val" id="outTotalShiftMinutes">360</span>
+            <span class="kpi-unit">min</span>
+          </div>
+          <div class="kpi-sub"><span class="num" id="outTotalShiftHours">6.0</span> ساعة عبر <span class="num" id="outShiftCount">4</span> ورديات</div>
+        </div>
+
+        <div class="kpi">
+          <div class="kpi-label">متوسط حصة الشجرة</div>
+          <div class="kpi-val-row">
+            <span class="kpi-val" id="outValveAvgPerVine">145.7</span>
+            <span class="kpi-unit">L/شجرة</span>
+          </div>
+          <div class="kpi-sub">تصرف البئر المرجعي: <span class="num" id="outValveWellRef">51.0</span> m³/h</div>
+        </div>
+      </div>
+
+      <div id="valveAlertBox"></div>
+
+      <!-- Editable Valves Table -->
+      <div class="card">
+        <h3 class="card-title">جدول المحابس والبلوكات (قابل للتعديل المباشر)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>اسم المحبس / البلوك</th>
+                <th style="width:100px;">المساحة (فدان)</th>
+                <th>عدد الأشجار</th>
+                <th style="width:105px;">الوردية</th>
+                <th style="width:110px;">الزمن (دقيقة)</th>
+                <th style="width:115px;">التصرف (m³/h)</th>
+                <th>المياه المضافة (m³)</th>
+                <th>حصة الفدان (m³)</th>
+                <th>حصة الشجرة (L)</th>
+                <th class="no-print" style="width:46px;"></th>
+              </tr>
+            </thead>
+            <tbody id="valveTableBody"></tbody>
+            <tfoot id="valveTableFoot"></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- Shift Summary & Visual Timeline -->
+      <div class="grid-equal" style="margin-top:16px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);">
+        <div class="card" style="margin-top:0;">
+          <h3 class="card-title">ملخص الورديات</h3>
+          <div class="table-wrap">
+            <table style="font-size:0.8rem;">
+              <thead>
+                <tr>
+                  <th>الوردية</th>
+                  <th>المحابس</th>
+                  <th>المساحة (فدان)</th>
+                  <th>الزمن (د)</th>
+                  <th>التصرف (m³/h)</th>
+                  <th>المياه (m³)</th>
+                </tr>
+              </thead>
+              <tbody id="shiftSummaryBody" style="white-space:nowrap;"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:0;">
+          <h3 class="card-title">مخطط زمن الورديات وتوزيع المياه</h3>
+          <div class="svg-box" style="margin-bottom:0;">
+            <svg id="shiftTimelineSvg" dir="ltr" style="direction:ltr;" viewBox="0 0 540 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="مخطط الورديات"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Print Signature Footer -->
+    <div class="print-signature">
+      <div>معدّ التقرير / مهندس الري: ________________________</div>
+      <div>اعتماد مدير المزرعة: ________________________</div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'grape_irrigation_platform_v1';
+      const FEDDAN_SQM = 4200;
+
+      // Approximate UPVC inner diameters (mm) per EN ISO 1452-2 (common Egyptian irrigation pipe ratings)
+      const PVC_PIPES = {
+        PN6: {
+          63:  { wall: 2.0, id: 59.0 },
+          75:  { wall: 2.3, id: 70.4 },
+          90:  { wall: 2.8, id: 84.4 },
+          110: { wall: 3.4, id: 103.2 },
+          160: { wall: 4.9, id: 150.2 }
+        },
+        PN10: {
+          63:  { wall: 3.0, id: 57.0 },
+          75:  { wall: 3.6, id: 67.8 },
+          90:  { wall: 4.3, id: 81.4 },
+          110: { wall: 5.3, id: 99.4 },
+          160: { wall: 7.7, id: 144.6 }
+        },
+        PN16: {
+          63:  { wall: 4.7, id: 53.6 },
+          75:  { wall: 5.6, id: 63.8 },
+          90:  { wall: 6.7, id: 76.6 },
+          110: { wall: 8.1, id: 93.8 },
+          160: { wall: 11.8, id: 136.4 }
+        }
+      };
+
+      const NOMINAL_ODS = [63, 75, 90, 110, 160];
+
+      const DEFAULT_FERTILIZERS = [
+        {
+          id: 'ca_nitrate',
+          name: 'نترات الكالسيوم (15.5-0-0 + 26 CaO)',
+          enabled: true,
+          dose: 4.0,
+          n: 15.5, p: 0, k: 0, ca: 26, mg: 0,
+          tags: ['ca'],
+          recTank: 'A',
+          note: 'لا يُخلط مع الفوسفور أو الكبريتات.'
+        },
+        {
+          id: 'phosphoric_acid',
+          name: 'حامض الفوسفوريك 85% (≈ 61% P₂O₅ وزناً)',
+          enabled: false,
+          dose: 1.5,
+          n: 0, p: 61, k: 0, ca: 0, mg: 0,
+          tags: ['p', 'acid'],
+          recTank: 'C',
+          note: 'يُضاف تدريجياً للماء؛ يُفصل عن الكالسيوم والهيوميك والمخلبيات.'
+        },
+        {
+          id: 'map',
+          name: 'ماب — فوسفات أحادي الأمونيوم (12-61-0)',
+          enabled: true,
+          dose: 1.3,
+          n: 12, p: 61, k: 0, ca: 0, mg: 0,
+          tags: ['p'],
+          recTank: 'B',
+          note: 'مصدر فوسفور عالي الذوبان؛ يتفاعل مع الكالسيوم والمغنيسيوم المركز.'
+        },
+        {
+          id: 'sop',
+          name: 'سلفات البوتاسيوم (0-0-50 + SO₄)',
+          enabled: true,
+          dose: 4.0,
+          n: 0, p: 0, k: 50, ca: 0, mg: 0,
+          tags: ['so4'],
+          recTank: 'B',
+          note: 'ذوبانه متوسط (~110 جم/لتر)؛ يتفاعل مع الكالسيوم مكوناً جبس.'
+        },
+        {
+          id: 'nop',
+          name: 'نترات البوتاسيوم (13-0-46)',
+          enabled: false,
+          dose: 3.0,
+          n: 13, p: 0, k: 46, ca: 0, mg: 0,
+          tags: ['neutral'],
+          recTank: 'A',
+          note: 'متوافق مع الكالسيوم ومعظم الأسمدة (خزان A أو B).'
+        },
+        {
+          id: 'mg_sulfate',
+          name: 'سلفات المغنيسيوم — ملح إبسوم (16% MgO)',
+          enabled: true,
+          dose: 3.0,
+          n: 0, p: 0, k: 0, ca: 0, mg: 16,
+          tags: ['mg', 'so4'],
+          recTank: 'B',
+          note: 'يتفاعل مع الكالسيوم (جبس) ومع الفوسفور في وسط غير حامضي.'
+        },
+        {
+          id: 'mg_nitrate',
+          name: 'نترات المغنيسيوم (11-0-0 + 15.5 MgO)',
+          enabled: false,
+          dose: 3.0,
+          n: 11, p: 0, k: 0, ca: 0, mg: 15.5,
+          tags: ['mg'],
+          recTank: 'A',
+          note: 'بديل آمن مع نترات الكالسيوم داخل خزان A.'
+        },
+        {
+          id: 'urea',
+          name: 'يوريا (46% N)',
+          enabled: false,
+          dose: 2.0,
+          n: 46, p: 0, k: 0, ca: 0, mg: 0,
+          tags: ['neutral'],
+          recTank: 'A',
+          note: 'متعادل وقابل للخلط في أغلب البرامج.'
+        },
+        {
+          id: 'ammonium_nitrate',
+          name: 'نترات الأمونيوم (33.5% N)',
+          enabled: true,
+          dose: 2.0,
+          n: 33.5, p: 0, k: 0, ca: 0, mg: 0,
+          tags: ['neutral'],
+          recTank: 'A',
+          note: 'متوافق مع معظم الأسمدة الذائبة.'
+        },
+        {
+          id: 'humic',
+          name: 'هيوميك / هيومات البوتاسيوم',
+          enabled: false,
+          dose: 1.0,
+          n: 0, p: 0, k: 0, ca: 0, mg: 0,
+          tags: ['humic'],
+          recTank: 'SEP',
+          note: 'يُحقن منفرداً؛ يترسب بالأحماض (pH منخفض) ومع الكالسيوم/المغنيسيوم.'
+        },
+        {
+          id: 'fe_chelate',
+          name: 'حديد مخلبي (Fe-EDDHA / Fe-EDTA)',
+          enabled: true,
+          dose: 0.25,
+          n: 0, p: 0, k: 0, ca: 0, mg: 0,
+          tags: ['chelate'],
+          recTank: 'A',
+          note: 'يُحفظ بعيداً عن الأحماض القوية المركزة والضوء المباشر.'
+        },
+        {
+          id: 'zn_chelate',
+          name: 'زنك مخلبي (Zn-EDTA)',
+          enabled: true,
+          dose: 0.15,
+          n: 0, p: 0, k: 0, ca: 0, mg: 0,
+          tags: ['chelate'],
+          recTank: 'A',
+          note: 'يُفضل إضافته في خزان A أو منفصلاً عن الحامض المركز.'
+        },
+        {
+          id: 'mn_chelate',
+          name: 'منجنيز مخلبي (Mn-EDTA)',
+          enabled: false,
+          dose: 0.15,
+          n: 0, p: 0, k: 0, ca: 0, mg: 0,
+          tags: ['chelate'],
+          recTank: 'A',
+          note: 'يُفضل إضافته في خزان A أو منفصلاً عن الحامض المركز.'
+        },
+        {
+          id: 'nitric_acid',
+          name: 'حامض النيتريك 60% (≈ 13% N وزناً)',
+          enabled: false,
+          dose: 1.5,
+          n: 13, p: 0, k: 0, ca: 0, mg: 0,
+          tags: ['acid'],
+          recTank: 'C',
+          note: 'حامض قوي — خزان مستقل وتُراعى قواعد السلامة.'
+        },
+        {
+          id: 'sulfuric_acid',
+          name: 'حامض الكبريتيك التجاري',
+          enabled: false,
+          dose: 1.0,
+          n: 0, p: 0, k: 0, ca: 0, mg: 0,
+          tags: ['acid', 'so4'],
+          recTank: 'C',
+          note: 'يُضاف تدريجياً للماء وليس العكس؛ يحتوي كبريتات.'
+        }
+      ];
+
+      function createDefaultState() {
+        return {
+          activeTab: 'hydraulics',
+          farm: {
+            area: 10,
+            spacingRow: 5,
+            spacingTree: 4
+          },
+          hydraulics: {
+            od: 110,
+            pn: 'PN10',
+            idManual: false,
+            idMm: 99.4,
+            flow: 45,
+            length: 250,
+            c: 150,
+            minorPct: 10
+          },
+          well: {
+            start: 12450.0,
+            end: 12458.5,
+            timeVal: 10,
+            timeUnit: 'min',
+            shiftHours: 1.5,
+            shiftArea: 2.5,
+            efficiency: 90
+          },
+          fertigation: {
+            mixMode: 'single',
+            targets: { n: 1.5, p: 0.8, k: 2.0, ca: 1.0, mg: 0.5 },
+            items: JSON.parse(JSON.stringify(DEFAULT_FERTILIZERS))
+          },
+          valves: {
+            flowMode: 'auto',
+            items: [
+              { id: 'v1', name: 'محبس 1 — بلوك A1 (مبكر)', area: 2.5, shift: 1, minutes: 90, manualFlow: 51 },
+              { id: 'v2', name: 'محبس 2 — بلوك A2 (مبكر)', area: 2.5, shift: 2, minutes: 90, manualFlow: 51 },
+              { id: 'v3', name: 'محبس 3 — بلوك B1 (متوسط)', area: 2.5, shift: 3, minutes: 90, manualFlow: 51 },
+              { id: 'v4', name: 'محبس 4 — بلوك B2 (متأخر)', area: 2.5, shift: 4, minutes: 90, manualFlow: 51 }
+            ]
+          }
+        };
+      }
+
+      let state = loadState();
+      let toastTimer = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          const def = createDefaultState();
+          return {
+            activeTab: parsed.activeTab || def.activeTab,
+            farm: { ...def.farm, ...(parsed.farm || {}) },
+            hydraulics: { ...def.hydraulics, ...(parsed.hydraulics || {}) },
+            well: { ...def.well, ...(parsed.well || {}) },
+            fertigation: {
+              mixMode: (parsed.fertigation && parsed.fertigation.mixMode) || def.fertigation.mixMode,
+              targets: { ...def.fertigation.targets, ...((parsed.fertigation && parsed.fertigation.targets) || {}) },
+              items: Array.isArray(parsed.fertigation && parsed.fertigation.items) && parsed.fertigation.items.length
+                ? parsed.fertigation.items
+                : def.fertigation.items
+            },
+            valves: {
+              flowMode: (parsed.valves && parsed.valves.flowMode) || def.valves.flowMode,
+              items: Array.isArray(parsed.valves && parsed.valves.items) && parsed.valves.items.length
+                ? parsed.valves.items
+                : def.valves.items
+            }
+          };
+        } catch (err) {
+          return createDefaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          const now = new Date();
+          const hh = String(now.getHours()).padStart(2, '0');
+          const mm = String(now.getMinutes()).padStart(2, '0');
+          el('saveStatusText').textContent = `محفوظ محلياً (${hh}:${mm})`;
+        } catch (err) {
+          el('saveStatusText').textContent = 'تعذر الحفظ المحلي';
+        }
+      }
+
+      function el(id) {
+        return document.getElementById(id);
+      }
+
+      function fmt(val, dec = 2) {
+        if (!Number.isFinite(val)) return '0';
+        return val.toLocaleString('en-US', {
+          minimumFractionDigits: dec,
+          maximumFractionDigits: dec
+        });
+      }
+
+      function fmtPlain(val, dec = 2) {
+        if (!Number.isFinite(val)) return '0';
+        return Number(val.toFixed(dec)).toString();
+      }
+
+      function showToast(msg) {
+        const t = el('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            showToast(`تم نسخ الرقم: ${text}`);
+          }).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+        showToast(`تم نسخ الرقم: ${text}`);
+      }
+
+      // ---- Farm Profile Calculations ----
+      function getVinesPerFeddan() {
+        const areaPerTree = Math.max(0.25, (Number(state.farm.spacingRow) || 5) * (Number(state.farm.spacingTree) || 4));
+        return FEDDAN_SQM / areaPerTree;
+      }
+
+      function renderFarmProfile() {
+        const area = Math.max(0.1, Number(state.farm.area) || 10);
+        const r = Math.max(0.5, Number(state.farm.spacingRow) || 5);
+        const t = Math.max(0.5, Number(state.farm.spacingTree) || 4);
+        const totalSqm = area * FEDDAN_SQM;
+        const vpf = getVinesPerFeddan();
+        const totalVines = Math.round(area * vpf);
+
+        el('statTotalSqm').textContent = Math.round(totalSqm).toLocaleString('en-US');
+        el('statVinesPerFeddan').textContent = fmt(vpf, vpf % 1 === 0 ? 0 : 1);
+        el('statTotalVines').textContent = totalVines.toLocaleString('en-US');
+
+        el('printArea').textContent = fmtPlain(area, 2);
+        el('printSpacing').textContent = `${r} × ${t} m`;
+        el('printVines').textContent = totalVines.toLocaleString('en-US');
+        el('wellFarmAreaLbl').textContent = fmtPlain(area, 2);
+        el('fertFarmArea').textContent = fmtPlain(area, 2);
+        el('valveDescArea').textContent = fmtPlain(area, 2);
+      }
+
+      // ---- Module 1: Hazen-Williams Hydraulics ----
+      function calcHydraulics(flowM3h, lengthM, idMm, cCoeff, minorPct) {
+        const Qs = Math.max(0, flowM3h) / 3600;
+        const D = Math.max(0.005, idMm / 1000);
+        const L = Math.max(0, lengthM);
+        const C = Math.max(10, cCoeff);
+        const A = Math.PI * D * D / 4;
+        const velocity = Qs / A;
+        const hf = 10.67 * L * Math.pow(Qs, 1.852) / (Math.pow(C, 1.852) * Math.pow(D, 4.8704));
+        const totalHf = hf * (1 + Math.max(0, minorPct) / 100);
+        const dpBar = hf * 0.0980665;
+        const totalDpBar = totalHf * 0.0980665;
+        const slope100 = L > 0 ? (hf / L) * 100 : 0;
+        const slope1000 = L > 0 ? (hf / L) * 1000 : 0;
+        return {
+          velocity,
+          hf,
+          totalHf,
+          dpBar,
+          totalDpBar,
+          slope100,
+          slope1000,
+          areaCm2: A * 10000,
+          flowLs: Qs * 1000
+        };
+      }
+
+      function velocityStatus(v) {
+        if (v <= 1.5) return { level: 'safe', label: 'آمن' };
+        if (v <= 2.0) return { level: 'warn', label: 'مرتفع نسبياً (تحذير)' };
+        return { level: 'danger', label: 'خطر — يتجاوز الحد الآمن' };
+      }
+
+      function iconSvg(level) {
+        if (level === 'safe') {
+          return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>';
+        }
+        if (level === 'warn') {
+          return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>';
+        }
+        return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>';
+      }
+
+      function renderVelocityGauge(v) {
+        const svg = el('velocityGaugeSvg');
+        const maxScale = Math.max(3.0, Math.ceil((v + 0.4) * 2) / 2);
+        const barX = 24;
+        const barW = 552;
+        const barY = 18;
+        const barH = 18;
+        const toX = val => barX + (Math.min(maxScale, Math.max(0, val)) / maxScale) * barW;
+
+        const safeEnd = toX(1.5);
+        const warnEnd = toX(2.0);
+        const markerX = toX(v);
+        const status = velocityStatus(v);
+        const markerColor = status.level === 'safe' ? '#157347' : status.level === 'warn' ? '#a65c08' : '#b42318';
+
+        const ticks = [0, 0.5, 1.0, 1.5, 2.0, 2.5, maxScale]
+          .filter((val, idx, arr) => val <= maxScale && arr.indexOf(val) === idx);
+
+        svg.innerHTML = `
+          <rect x="${barX}" y="${barY}" width="${Math.max(0, safeEnd - barX)}" height="${barH}" rx="4" fill="#b6dfc8"></rect>
+          <rect x="${safeEnd}" y="${barY}" width="${Math.max(0, warnEnd - safeEnd)}" height="${barH}" fill="#f5d093"></rect>
+          <rect x="${warnEnd}" y="${barY}" width="${Math.max(0, barX + barW - warnEnd)}" height="${barH}" rx="4" fill="#f3b6b1"></rect>
+          <line x1="${safeEnd}" y1="${barY - 3}" x2="${safeEnd}" y2="${barY + barH + 3}" stroke="#157347" stroke-width="1.5" stroke-dasharray="2 2"></line>
+          <line x1="${warnEnd}" y1="${barY - 3}" x2="${warnEnd}" y2="${barY + barH + 3}" stroke="#b42318" stroke-width="1.5" stroke-dasharray="2 2"></line>
+          <polygon points="${markerX},${barY - 1} ${markerX - 6},${barY - 11} ${markerX + 6},${barY - 11}" fill="${markerColor}"></polygon>
+          <line x1="${markerX}" y1="${barY - 1}" x2="${markerX}" y2="${barY + barH + 2}" stroke="${markerColor}" stroke-width="3"></line>
+          ${ticks.map(t => `
+            <text x="${toX(t)}" y="${barY + barH + 16}" text-anchor="middle" direction="ltr" font-size="11" font-family="ui-monospace, Consolas, monospace" fill="#526055">${t.toFixed(1)}</text>
+          `).join('')}
+          <text x="${barX}" y="70" text-anchor="start" direction="ltr" unicode-bidi="plaintext" font-size="11.5" fill="#157347" font-weight="600">≤ 1.5 m/s آمن</text>
+          <text x="${(safeEnd + warnEnd) / 2}" y="70" text-anchor="middle" direction="ltr" unicode-bidi="plaintext" font-size="11.5" fill="#a65c08" font-weight="600">1.5–2.0 حذر</text>
+          <text x="${barX + barW}" y="70" text-anchor="end" direction="ltr" unicode-bidi="plaintext" font-size="11.5" fill="#b42318" font-weight="600">&gt; 2.0 m/s خطر</text>
+        `;
+      }
+
+      function renderHydraulics() {
+        const h = state.hydraulics;
+        document.querySelectorAll('#dnSelector .dn-pill').forEach(btn => {
+          const od = Number(btn.dataset.od);
+          btn.classList.toggle('active', !h.idManual && od === h.od);
+        });
+
+        const pipeInfo = PVC_PIPES[h.pn][h.od] || PVC_PIPES.PN10[110];
+        el('idModeBadge').textContent = h.idManual ? 'قطر داخلي يدوي' : `قياسي ${h.pn}`;
+        el('outWallMm').textContent = h.idManual ? 'يدوي' : fmt(pipeInfo.wall, 1);
+        if (el('outWallUnit')) el('outWallUnit').style.display = h.idManual ? 'none' : 'inline';
+
+        const res = calcHydraulics(h.flow, h.length, h.idMm, h.c, h.minorPct);
+        const st = velocityStatus(res.velocity);
+
+        el('outVelocity').textContent = fmt(res.velocity, 2);
+        el('outHeadLoss').textContent = fmt(res.hf, 2);
+        el('outTotalHeadLoss').textContent = fmt(res.totalHf, 2);
+        el('outPressureDrop').textContent = fmt(res.dpBar, 2);
+        el('outTotalPressureDrop').textContent = fmt(res.totalDpBar, 2);
+        el('outSlope100').textContent = fmt(res.slope100, 2);
+        el('outSlope1000').textContent = fmt(res.slope1000, 1);
+        el('outAreaCm2').textContent = fmt(res.areaCm2, 1);
+        el('outFlowLs').textContent = fmt(res.flowLs, 2);
+        el('cmpFlow').textContent = fmtPlain(h.flow, 1);
+        el('cmpLen').textContent = fmtPlain(h.length, 0);
+
+        el('kpiVelocity').className = `kpi ${st.level}`;
+        el('hydStatusPill').className = `pill ${st.level}`;
+        el('hydStatusPill').textContent = st.label;
+        el('hydAlert').className = `alert ${st.level}`;
+        el('hydAlertIcon').innerHTML = iconSvg(st.level);
+
+        const badge = el('badgeHydraulics');
+        badge.textContent = `${fmt(res.velocity, 2)} m/s`;
+        badge.className = `tab-badge ${st.level === 'safe' ? 'ok' : st.level === 'warn' ? 'warn' : 'alert'}`;
+
+        if (st.level === 'safe') {
+          el('hydAlertTitle').textContent = 'السرعة ضمن الحد الآمن للخطوط الرئيسية والفرعية';
+          el('hydAlertText').textContent = `السرعة ${fmt(res.velocity, 2)} m/s أقل من 1.5 m/s، مع فاقد احتكاك منخفض ومناسب لحماية المواسير من المطرقة المائية.`;
+        } else if (st.level === 'warn') {
+          el('hydAlertTitle').textContent = 'تحذير: السرعة مرتفعة نسبياً (1.5 – 2.0 m/s)';
+          el('hydAlertText').textContent = `السرعة ${fmt(res.velocity, 2)} m/s مقبولة مؤقتاً في خطوط التغذية القصيرة فقط، لكن يُفضَّل الترقية للقطر الأكبر لتقليل فواقد الطاقة والمطرقة المائية.`;
+        } else {
+          el('hydAlertTitle').textContent = 'خطر: السرعة تتجاوز الحد الآمن (> 2.0 m/s)!';
+          el('hydAlertText').textContent = `السرعة ${fmt(res.velocity, 2)} m/s تسبب فواقد احتكاك عالية جداً وخطر المطرقة المائية. اختر قطراً أكبر من جدول المقارنة أدناه فوراً.`;
+        }
+
+        renderVelocityGauge(res.velocity);
+
+        // Comparison Table
+        const tbody = el('pvcComparisonBody');
+        tbody.innerHTML = NOMINAL_ODS.map(od => {
+          const spec = PVC_PIPES[h.pn][od];
+          const r = calcHydraulics(h.flow, h.length, spec.id, h.c, h.minorPct);
+          const s = velocityStatus(r.velocity);
+          const isSelected = !h.idManual && od === h.od;
+          return `
+            <tr class="selectable ${isSelected ? 'selected-row' : ''}" data-pick-od="${od}">
+              <td><span class="num">${od} mm</span> ${od === 160 ? '<span class="field-hint">(≈ 6")</span>' : ''}</td>
+              <td><span class="num">${fmt(spec.id, 1)} mm</span></td>
+              <td><strong class="num">${fmt(r.velocity, 2)}</strong></td>
+              <td><span class="num">${fmt(r.hf, 2)}</span> m</td>
+              <td><span class="num">${fmt(r.totalHf, 2)}</span> m</td>
+              <td><span class="num">${fmt(r.totalDpBar, 2)}</span> bar</td>
+              <td><span class="pill ${s.level}">${s.label}</span></td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // ---- Module 2: Well Flow Calibration ----
+      function getWellFlow() {
+        const w = state.well;
+        const deltaV = Number(w.end) - Number(w.start);
+        const timeVal = Number(w.timeVal);
+        if (!Number.isFinite(deltaV) || !Number.isFinite(timeVal) || timeVal <= 0 || deltaV < 0) {
+          return { valid: false, flowM3h: 0, deltaV: Math.max(0, deltaV || 0), error: deltaV < 0 ? 'القراءة النهائية للعداد أقل من القراءة الابتدائية!' : 'يجب أن يكون الزمن المستغرق أكبر من صفر.' };
+        }
+        const hours = w.timeUnit === 'sec' ? timeVal / 3600 : timeVal / 60;
+        const flowM3h = deltaV / hours;
+        return { valid: true, flowM3h, deltaV, hours, error: '' };
+      }
+
+      function renderWell() {
+        const w = state.well;
+        const calc = getWellFlow();
+        const alertEl = el('wellAlert');
+
+        el('timeUnitSec').classList.toggle('active', w.timeUnit === 'sec');
+        el('timeUnitMin').classList.toggle('active', w.timeUnit === 'min');
+
+        if (!calc.valid) {
+          alertEl.style.display = 'flex';
+          alertEl.className = 'alert danger';
+          el('wellAlertTitle').textContent = 'خطأ في بيانات العداد أو الزمن';
+          el('wellAlertText').textContent = calc.error;
+          el('outWellFlow').textContent = '0.00';
+          el('outWellFlowLs').textContent = '0.00';
+          el('outWellFlowLpm').textContent = '0';
+          el('outWaterPerFeddan').textContent = '0.00';
+          el('outNetPerFeddan').textContent = '0.00';
+          el('outShiftVolume').textContent = '0.00';
+          el('outTestVol').textContent = '0.00';
+          el('outWaterPerVine').textContent = '0.0';
+          el('outIrrDepth').textContent = '0.00';
+          el('badgeWell').textContent = 'خطأ';
+          el('pullWellFlowVal').textContent = '0.0';
+          return;
+        }
+
+        alertEl.style.display = 'none';
+        const q = calc.flowM3h;
+        const shiftHours = Math.max(0.1, Number(w.shiftHours) || 1);
+        const shiftArea = Math.max(0.1, Number(w.shiftArea) || 1);
+        const eff = Math.min(100, Math.max(10, Number(w.efficiency) || 90)) / 100;
+        const farmArea = Math.max(0.1, Number(state.farm.area) || 10);
+        const vpf = getVinesPerFeddan();
+
+        const shiftVol = q * shiftHours;
+        const perFeddan = shiftVol / shiftArea;
+        const netPerFeddan = perFeddan * eff;
+        const perVineLiters = (perFeddan / vpf) * 1000;
+        const depthMm = (perFeddan / FEDDAN_SQM) * 1000;
+        const shiftsNeeded = farmArea / shiftArea;
+        const totalPumpHours = shiftsNeeded * shiftHours;
+        const dailyWater = shiftsNeeded * shiftVol;
+
+        el('outWellFlow').textContent = fmt(q, 2);
+        el('outWellFlowLs').textContent = fmt(q * 1000 / 3600, 2);
+        el('outWellFlowLpm').textContent = Math.round(q * 1000 / 60).toLocaleString('en-US');
+        el('outWaterPerFeddan').textContent = fmt(perFeddan, 2);
+        el('outEffLabel').textContent = Math.round(eff * 100);
+        el('outNetPerFeddan').textContent = fmt(netPerFeddan, 2);
+        el('outShiftVolume').textContent = fmt(shiftVol, 2);
+        el('outTestVol').textContent = fmt(calc.deltaV, 2);
+        el('outWaterPerVine').textContent = fmt(perVineLiters, 1);
+        el('outIrrDepth').textContent = fmt(depthMm, 2);
+        el('outShiftsNeeded').textContent = fmt(shiftsNeeded, shiftsNeeded % 1 === 0 ? 0 : 1);
+        el('outTotalPumpHours').textContent = fmt(totalPumpHours, 1);
+        el('outDailyTotalWater').textContent = fmt(dailyWater, 1);
+
+        el('badgeWell').textContent = `${fmt(q, 1)} m³/h`;
+        el('pullWellFlowVal').textContent = fmt(q, 1);
+        el('outValveWellRef').textContent = fmt(q, 1);
+      }
+
+      // ---- Module 3: Fertigation Guard ----
+      const CONFLICT_RULES = [
+        {
+          id: 'ca_p',
+          a: 'ca', b: 'p',
+          severity: 'danger',
+          title: 'تعارض ترسيب شديد: الكالسيوم + الفوسفور',
+          detail: 'يؤدي خلط الكالسيوم مع الفوسفور إلى تكوين فوسفات الكالسيوم غير الذائبة وانسداد النقاطات والفلاتر فوراً.',
+          fix: 'افصل الكالسيوم في خزان A وضع الفوسفور في خزان B (أو حامض الفوسفوريك في خزان C مستقل).'
+        },
+        {
+          id: 'ca_so4',
+          a: 'ca', b: 'so4',
+          severity: 'danger',
+          title: 'تعارض ترسيب شديد: الكالسيوم + الكبريتات',
+          detail: 'ينتج عن الخلط ترسيب كبريتات الكالسيوم (الجبس الزراعي) مما يغلق الشبكة والنقاطات.',
+          fix: 'افصل نترات الكالسيوم في خزان A وضع سلفات البوتاسيوم والمغنيسيوم في خزان B.'
+        },
+        {
+          id: 'mg_p',
+          a: 'mg', b: 'p',
+          severity: 'warn',
+          title: 'تحذير ترسيب: المغنيسيوم + الفوسفور المركز',
+          detail: 'في المحاليل المركزة أو ذات الـ pH المرتفع قد يتكون راسب فوسفات المغنيسيوم.',
+          fix: 'استخدم نترات المغنيسيوم في خزان A، أو اضبط الحموضة واحقن حامض الفوسفوريك من خزان منفصل.'
+        },
+        {
+          id: 'humic_acid',
+          a: 'humic', b: 'acid',
+          severity: 'danger',
+          title: 'تجلط وترسيب شديد: الهيوميك + الأحماض القوية',
+          detail: 'انخفاض الـ pH الشديد يؤدي لتجلط أحماض الهيوميك وخروجها من المحلول وانسداد الفلاتر.',
+          fix: 'لا تخلط الهيوميك مع أي حامض؛ احقنه منفرداً في بداية أو نهاية الوردية بماء متعادل.'
+        },
+        {
+          id: 'humic_ca',
+          a: 'humic', b: 'ca',
+          severity: 'danger',
+          title: 'تعارض كيميائي: الهيوميك + الكالسيوم',
+          detail: 'يتحد الكالسيوم مع الهيوميك مكوناً هيومات كالسيوم غير ذائبة تترسب في قاع الخزان.',
+          fix: 'افصل الهيوميك واحقنه في دفعة مستقلة تماماً عن خزان A.'
+        },
+        {
+          id: 'humic_mg',
+          a: 'humic', b: 'mg',
+          severity: 'warn',
+          title: 'تحذير توافق: الهيوميك + المغنيسيوم',
+          detail: 'قد تقل ذوبانية الهيوميك عند خلطه بتركيز عالٍ مع أملاح المغنيسيوم ثنائية التكافؤ.',
+          fix: 'يُفضل حقن الهيوميك منفرداً لتفادي أي تكتل في المحلول المركز.'
+        },
+        {
+          id: 'acid_chelate',
+          a: 'acid', b: 'chelate',
+          severity: 'warn',
+          title: 'تحذير كيميائي: الأحماض القوية + العناصر المخلبية',
+          detail: 'الحموضة الشديدة داخل خزان المركز قد تُكسّر الروابط المخلبية (EDTA/EDDHA) وتفقد العناصر فعاليتها.',
+          fix: 'أبقِ الأحماض في خزان C مستقل وضع المخلبيات في خزان A أو احقنها مستقلة.'
+        },
+        {
+          id: 'p_chelate',
+          a: 'p', b: 'chelate',
+          severity: 'warn',
+          title: 'ملاحظة توافق: الفوسفور + العناصر المخلبية',
+          detail: 'عند ارتفاع التركيز أو انهيار المخلب قد تترسب فوسفات الحديد/الزنك/المنجنيز.',
+          fix: 'يفضل وضع المخلبيات في خزان A والفوسفور في خزان B أو C.'
+        }
+      ];
+
+      function detectConflicts(items, mixMode) {
+        const active = items.filter(it => it.enabled && Number(it.dose) > 0);
+        const conflicts = [];
+
+        if (mixMode === 'single') {
+          const presentTags = {};
+          active.forEach(it => {
+            (it.tags || []).forEach(tag => {
+              if (!presentTags[tag]) presentTags[tag] = [];
+              presentTags[tag].push(it.name.split('(')[0].trim());
+            });
+          });
+
+          CONFLICT_RULES.forEach(rule => {
+            if (presentTags[rule.a] && presentTags[rule.b]) {
+              conflicts.push({
+                ...rule,
+                itemsA: presentTags[rule.a],
+                itemsB: presentTags[rule.b]
+              });
+            }
+          });
+
+          // Extra practical check: multiple strong acids
+          const acids = active.filter(it => (it.tags || []).includes('acid'));
+          if (acids.length > 1) {
+            conflicts.push({
+              id: 'multi_acid',
+              severity: 'danger',
+              title: 'تحذير سلامة خطير: خلط أكثر من حامض قوي معاً',
+              detail: `تم تفعيل: ${acids.map(a => a.name.split('(')[0].trim()).join(' + ')}. خلط الأحماض المركزة يسبب تفاعلات حرارية وأبخرة خطرة.`,
+              fix: 'يُحقن كل حامض من عبوة منفصلة مع إضافة الحامض للماء تدريجياً وليس العكس.'
+            });
+          }
+        } else {
+          // Split tank mode: check within each recommended tank only
+          ['A', 'B', 'C', 'SEP'].forEach(tank => {
+            const tankItems = active.filter(it => it.recTank === tank);
+            const presentTags = {};
+            tankItems.forEach(it => {
+              (it.tags || []).forEach(tag => {
+                if (!presentTags[tag]) presentTags[tag] = [];
+                presentTags[tag].push(it.name.split('(')[0].trim());
+              });
+            });
+            CONFLICT_RULES.forEach(rule => {
+              if (presentTags[rule.a] && presentTags[rule.b]) {
+                conflicts.push({
+                  ...rule,
+                  title: `[داخل خزان ${tank}] ${rule.title}`,
+                  itemsA: presentTags[rule.a],
+                  itemsB: presentTags[rule.b]
+                });
+              }
+            });
+          });
+        }
+
+        // SOP solubility notice
+        const sopItem = active.find(it => it.id === 'sop');
+        const notes = [];
+        if (sopItem && sopItem.dose >= 3) {
+          notes.push('ملاحظة ذوبانية: سلفات البوتاسيوم (SOP) ذوبانيتها متوسطة (~110 جم/لتر عند 20°م)؛ تأكد من حجم كافٍ للماء والتقليب الجيد في خزان B.');
+        }
+
+        return { conflicts, notes, active };
+      }
+
+      function tankPill(recTank) {
+        if (recTank === 'A') return '<span class="pill tank-a">خزان A</span>';
+        if (recTank === 'B') return '<span class="pill tank-b">خزان B</span>';
+        if (recTank === 'C') return '<span class="pill tank-c">خزان حامض C</span>';
+        return '<span class="pill tank-sep">حقن مستقل</span>';
+      }
+
+      function renderFertigationSummary() {
+        const f = state.fertigation;
+        const area = Math.max(0.1, Number(state.farm.area) || 10);
+
+        el('mixModeSingle').classList.toggle('active', f.mixMode === 'single');
+        el('mixModeSplit').classList.toggle('active', f.mixMode === 'split');
+
+        // Nutrient totals
+        const supplied = { n: 0, p: 0, k: 0, ca: 0, mg: 0 };
+        f.items.forEach(it => {
+          if (it.enabled && Number(it.dose) > 0) {
+            const d = Number(it.dose);
+            supplied.n  += d * (Number(it.n)  || 0) / 100;
+            supplied.p  += d * (Number(it.p)  || 0) / 100;
+            supplied.k  += d * (Number(it.k)  || 0) / 100;
+            supplied.ca += d * (Number(it.ca) || 0) / 100;
+            supplied.mg += d * (Number(it.mg) || 0) / 100;
+          }
+        });
+
+        const nDefs = [
+          { key: 'n', label: 'N' },
+          { key: 'p', label: 'P₂O₅' },
+          { key: 'k', label: 'K₂O' },
+          { key: 'ca', label: 'CaO' },
+          { key: 'mg', label: 'MgO' }
+        ];
+
+        el('nutrientBars').innerHTML = nDefs.map(nd => {
+          const tgt = Number(f.targets[nd.key]) || 0;
+          const sup = supplied[nd.key];
+          const pct = tgt > 0 ? Math.min(100, (sup / tgt) * 100) : (sup > 0 ? 100 : 0);
+          const isOver = tgt > 0 && sup > tgt * 1.15;
+          return `
+            <div class="nutrient-card">
+              <div class="nutrient-head">
+                <span class="num">${nd.label}</span>
+                <span class="num">${fmt(sup, 2)} / ${fmt(tgt, 2)}</span>
+              </div>
+              <div class="nutrient-bar-bg">
+                <div class="nutrient-bar-fill ${isOver ? 'over' : ''}" style="width:${pct.toFixed(0)}%;"></div>
+              </div>
+              <div class="nutrient-meta">
+                <span>للمزرعة: <strong class="num">${fmt(sup * area, 1)}</strong> kg</span>
+                <span class="num">${tgt > 0 ? Math.round((sup / tgt) * 100) + '%' : '--'}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Conflict Detection
+        const { conflicts, notes, active } = detectConflicts(f.items, f.mixMode);
+        const dangerCount = conflicts.filter(c => c.severity === 'danger').length;
+        const warnCount = conflicts.filter(c => c.severity === 'warn').length;
+
+        const badge = el('badgeFertigation');
+        if (dangerCount > 0) {
+          badge.className = 'tab-badge alert';
+          badge.textContent = `${dangerCount} خطر`;
+        } else if (warnCount > 0) {
+          badge.className = 'tab-badge warn';
+          badge.textContent = `${warnCount} تحذير`;
+        } else {
+          badge.className = 'tab-badge ok';
+          badge.textContent = '0 تعارض';
+        }
+
+        const alertsBox = el('fertigationAlerts');
+        let html = '';
+        if (active.length === 0) {
+          html += `<div class="alert info"><span class="alert-icon">i</span><div><strong>لم يتم اختيار أي أسمدة</strong><span>فعّل سماداً أو أكثر من الجدول أدناه لبدء فحص التوافق الكيميائي.</span></div></div>`;
+        } else if (conflicts.length === 0) {
+          html += `
+            <div class="alert safe">
+              <span class="alert-icon">${iconSvg('safe')}</span>
+              <div>
+                <strong>${f.mixMode === 'split' ? 'التوزيع المقترح على الخزانات (A / B / حامض) آمن بدون تعارضات' : 'لا توجد تعارضات كيميائية بين الأسمدة المختارة'}</strong>
+                <span>${f.mixMode === 'split' ? 'احقن كل خزان عبر خط حقن منفصل أو بالتتابع مع غسل الخطوط بالماء النقي، مع مراعاة عدم خلط الأحماض المركزة.' : 'يمكن تجهيز الأسمدة المفعّلة حالياً مع مراعاة الذوبانية الجيدة وتقليب المحلول.'}</span>
+              </div>
+            </div>
+          `;
+        } else {
+          conflicts.forEach(c => {
+            html += `
+              <div class="alert ${c.severity}">
+                <span class="alert-icon">${iconSvg(c.severity)}</span>
+                <div>
+                  <strong>${c.title}</strong>
+                  <div>${c.detail}</div>
+                  ${c.itemsA ? `<div style="margin-top:3px; font-size:0.78rem;">المتعارضات: <em>${c.itemsA.join('، ')}</em> × <em>${c.itemsB.join('، ')}</em></div>` : ''}
+                  <div style="margin-top:3px; font-weight:600;">الحل الهندسي: ${c.fix}</div>
+                </div>
+              </div>
+            `;
+          });
+        }
+
+        notes.forEach(n => {
+          html += `<div class="alert info"><span class="alert-icon">i</span><div><span>${n}</span></div></div>`;
+        });
+        alertsBox.innerHTML = html;
+
+        // Tank Assignment Grid
+        const tankMeta = [
+          { key: 'A', cls: 'tank-a', title: 'خزان A', sub: 'كالسيوم ونترات' },
+          { key: 'B', cls: 'tank-b', title: 'خزان B', sub: 'فوسفور وكبريتات' },
+          { key: 'C', cls: 'tank-c', title: 'خزان C (حامض)', sub: 'أحماض منفصلة' },
+          { key: 'SEP', cls: 'tank-sep', title: 'حقن مستقل', sub: 'هيوميك / عضوي' }
+        ];
+
+        el('tankPlanGrid').innerHTML = tankMeta.map(tm => {
+          const list = active.filter(it => it.recTank === tm.key);
+          return `
+            <div class="tank-box ${tm.cls}">
+              <div class="tank-head">
+                <span>${tm.title}</span>
+                <span style="font-size:0.7rem; font-weight:600; opacity:0.85;">${tm.sub}</span>
+              </div>
+              <div class="tank-body">
+                ${list.length
+                  ? `<ul>${list.map(it => `<li>${it.name.split('(')[0].trim()} — <span class="num">${fmt(it.dose * area, 1)} kg</span></li>`).join('')}</ul>`
+                  : `<span class="tank-empty">لا توجد أسمدة مخصصة</span>`}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function updateFertigationOutputsInPlace() {
+        const f = state.fertigation;
+        const area = Math.max(0.1, Number(state.farm.area) || 10);
+        const trs = el('fertilizerTableBody').querySelectorAll('tr');
+        f.items.forEach((it, idx) => {
+          if (trs[idx]) {
+            const totalCell = trs[idx].querySelectorAll('td')[4];
+            if (totalCell) {
+              const totalFarm = (Number(it.dose) || 0) * area;
+              totalCell.innerHTML = `<strong class="num" style="color:${it.enabled ? 'var(--text)' : 'var(--text-subtle)'};">${fmt(totalFarm, 2)}</strong> kg`;
+            }
+          }
+        });
+        renderFertigationSummary();
+      }
+
+      function renderFertigation() {
+        renderFertigationSummary();
+        const f = state.fertigation;
+        const area = Math.max(0.1, Number(state.farm.area) || 10);
+
+        // Fertilizer Table
+        const tbody = el('fertilizerTableBody');
+        tbody.innerHTML = f.items.map((it, idx) => {
+          const comp = [
+            it.n  ? `N ${it.n}%` : '',
+            it.p  ? `P ${it.p}%` : '',
+            it.k  ? `K ${it.k}%` : '',
+            it.ca ? `Ca ${it.ca}%` : '',
+            it.mg ? `Mg ${it.mg}%` : ''
+          ].filter(Boolean).join(' · ') || 'محسّن / صغرى';
+
+          const totalFarm = (Number(it.dose) || 0) * area;
+          return `
+            <tr style="${it.enabled ? 'background:#fbfdfb;' : ''}">
+              <td style="text-align:center;">
+                <input type="checkbox" class="check-input fert-check" data-idx="${idx}" ${it.enabled ? 'checked' : ''} aria-label="تفعيل ${it.name}" />
+              </td>
+              <td>
+                <div style="font-weight:600;">${escapeHtml(it.name)}</div>
+                ${it.note ? `<div style="font-size:0.72rem; color:var(--text-subtle);">${escapeHtml(it.note)}</div>` : ''}
+              </td>
+              <td><span class="num" style="font-size:0.76rem; color:var(--text-muted);">${comp}</span></td>
+              <td>
+                <input type="number" class="fert-dose" data-idx="${idx}" min="0" max="500" step="0.05" value="${it.dose}" ${it.enabled ? '' : 'disabled'} />
+              </td>
+              <td>
+                <strong class="num" style="color:${it.enabled ? 'var(--text)' : 'var(--text-subtle)'};">${fmt(totalFarm, 2)}</strong> kg
+              </td>
+              <td>${tankPill(it.recTank)}</td>
+              <td class="no-print" style="text-align:center;">
+                ${it.custom ? `<button type="button" class="btn btn-danger-ghost fert-del" data-idx="${idx}" title="حذف السماد">×</button>` : ''}
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // ---- Module 4: Valve & Shift Scheduling ----
+      function renderValves() {
+        const vState = state.valves;
+        const farmArea = Math.max(0.1, Number(state.farm.area) || 10);
+        const vpf = getVinesPerFeddan();
+        const wellCalc = getWellFlow();
+        const wellQ = wellCalc.valid ? wellCalc.flowM3h : 0;
+
+        el('valveFlowAuto').classList.toggle('active', vState.flowMode === 'auto');
+        el('valveFlowManual').classList.toggle('active', vState.flowMode === 'manual');
+        el('outValveWellRef').textContent = fmt(wellQ, 1);
+
+        // Count valves per shift for auto flow split
+        const shiftGroups = {};
+        vState.items.forEach(v => {
+          const s = Math.max(1, parseInt(v.shift, 10) || 1);
+          if (!shiftGroups[s]) shiftGroups[s] = [];
+          shiftGroups[s].push(v);
+        });
+
+        let sumArea = 0;
+        let sumWater = 0;
+        let sumVines = 0;
+
+        const rows = vState.items.map((v, idx) => {
+          const area = Math.max(0, Number(v.area) || 0);
+          const shift = Math.max(1, parseInt(v.shift, 10) || 1);
+          const mins = Math.max(0, Number(v.minutes) || 0);
+          const countInShift = (shiftGroups[shift] || []).length || 1;
+          const qValve = vState.flowMode === 'auto' ? (wellQ / countInShift) : Math.max(0, Number(v.manualFlow) || 0);
+          const waterM3 = qValve * (mins / 60);
+          const vines = area * vpf;
+          const perFeddan = area > 0 ? waterM3 / area : 0;
+          const perVineL = vines > 0 ? (waterM3 / vines) * 1000 : 0;
+
+          sumArea += area;
+          sumWater += waterM3;
+          sumVines += vines;
+
+          return { idx, v, area, shift, mins, qValve, waterM3, vines, perFeddan, perVineL };
+        });
+
+        // Shift summary
+        const shiftKeys = Object.keys(shiftGroups).map(Number).sort((a, b) => a - b);
+        let totalShiftMinutes = 0;
+        let overloadShifts = [];
+
+        const shiftSummaries = shiftKeys.map(sk => {
+          const list = rows.filter(r => r.shift === sk);
+          const sArea = list.reduce((acc, r) => acc + r.area, 0);
+          const sMaxMin = Math.max(...list.map(r => r.mins), 0);
+          const sFlow = list.reduce((acc, r) => acc + r.qValve, 0);
+          const sWater = list.reduce((acc, r) => acc + r.waterM3, 0);
+          totalShiftMinutes += sMaxMin;
+          if (vState.flowMode === 'manual' && wellQ > 0 && sFlow > wellQ * 1.01) {
+            overloadShifts.push({ shift: sk, flow: sFlow });
+          }
+          return { shift: sk, count: list.length, sArea, sMaxMin, sFlow, sWater, names: list.map(r => r.v.name).join('، ') };
+        });
+
+        // KPIs
+        const areaDiff = Math.abs(sumArea - farmArea);
+        el('outValveSumArea').textContent = fmt(sumArea, 2);
+        const areaKpi = el('kpiTotalValveArea');
+        if (areaDiff <= 0.05) {
+          areaKpi.className = 'kpi safe';
+          el('outValveAreaStatus').textContent = 'مطابق لمساحة المزرعة';
+        } else {
+          areaKpi.className = 'kpi warn';
+          el('outValveAreaStatus').textContent = sumArea > farmArea
+            ? `أكبر من المزرعة بـ ${fmt(sumArea - farmArea, 2)} فدان`
+            : `أقل من المزرعة بـ ${fmt(farmArea - sumArea, 2)} فدان`;
+        }
+
+        el('outValveTotalWater').textContent = fmt(sumWater, 1);
+        el('outValveAvgPerFeddan').textContent = fmt(sumArea > 0 ? sumWater / sumArea : 0, 1);
+        el('outTotalShiftMinutes').textContent = Math.round(totalShiftMinutes).toLocaleString('en-US');
+        el('outTotalShiftHours').textContent = fmt(totalShiftMinutes / 60, 1);
+        el('outShiftCount').textContent = shiftKeys.length;
+        el('outValveAvgPerVine').textContent = fmt(sumVines > 0 ? (sumWater / sumVines) * 1000 : 0, 1);
+        el('badgeValves').textContent = `${vState.items.length} محابس`;
+
+        // Alerts
+        let vAlerts = '';
+        if (overloadShifts.length > 0) {
+          vAlerts += `
+            <div class="alert danger">
+              <span class="alert-icon">${iconSvg('danger')}</span>
+              <div>
+                <strong>تجاوز تصرف البئر في بعض الورديات</strong>
+                <span>${overloadShifts.map(o => `الوردية ${o.shift} تحتاج ${fmt(o.flow, 1)} m³/h`).join(' — ')} بينما تصرف البئر الفعلي ${fmt(wellQ, 1)} m³/h فقط. قلل عدد المحابس المتزامنة أو التصرف اليدوي.</span>
+              </div>
+            </div>
+          `;
+        }
+        el('valveAlertBox').innerHTML = vAlerts;
+
+        // Table Body
+        el('valveTableBody').innerHTML = rows.map(r => `
+          <tr>
+            <td><input type="text" class="valve-name" data-idx="${r.idx}" value="${escapeAttr(r.v.name)}" /></td>
+            <td><input type="number" class="valve-area" data-idx="${r.idx}" min="0" max="500" step="0.25" value="${r.v.area}" /></td>
+            <td><span class="num">${Math.round(r.vines).toLocaleString('en-US')}</span></td>
+            <td><input type="number" class="valve-shift" data-idx="${r.idx}" min="1" max="12" step="1" value="${r.shift}" /></td>
+            <td><input type="number" class="valve-min" data-idx="${r.idx}" min="0" max="1440" step="5" value="${r.mins}" /></td>
+            <td>
+              ${vState.flowMode === 'auto'
+                ? `<span class="num" style="color:var(--text-muted);">${fmt(r.qValve, 1)}</span>`
+                : `<input type="number" class="valve-flow" data-idx="${r.idx}" min="0" max="1000" step="0.5" value="${r.v.manualFlow}" />`}
+            </td>
+            <td><strong class="num">${fmt(r.waterM3, 1)}</strong></td>
+            <td><span class="num">${fmt(r.perFeddan, 1)}</span></td>
+            <td><span class="num">${fmt(r.perVineL, 1)}</span></td>
+            <td class="no-print" style="text-align:center;">
+              <button type="button" class="btn btn-danger-ghost valve-del" data-idx="${r.idx}" title="حذف المحبس">×</button>
+            </td>
+          </tr>
+        `).join('');
+
+        el('valveTableFoot').innerHTML = `
+          <tr>
+            <td>الإجمالي</td>
+            <td><span class="num">${fmt(sumArea, 2)}</span></td>
+            <td><span class="num">${Math.round(sumVines).toLocaleString('en-US')}</span></td>
+            <td><span class="num">${shiftKeys.length}</span> ورديات</td>
+            <td><span class="num">${Math.round(totalShiftMinutes)}</span> min</td>
+            <td><span class="num">${fmt(wellQ, 1)}</span></td>
+            <td><span class="num">${fmt(sumWater, 1)}</span> m³</td>
+            <td><span class="num">${fmt(sumArea > 0 ? sumWater / sumArea : 0, 1)}</span></td>
+            <td><span class="num">${fmt(sumVines > 0 ? (sumWater / sumVines) * 1000 : 0, 1)}</span></td>
+            <td class="no-print"></td>
+          </tr>
+        `;
+
+        // Shift Summary Body
+        el('shiftSummaryBody').innerHTML = shiftSummaries.map(s => `
+          <tr>
+            <td><strong>وردية <span class="num">${s.shift}</span></strong></td>
+            <td><span class="num">${s.count}</span> محبس</td>
+            <td><span class="num">${fmt(s.sArea, 2)}</span></td>
+            <td><span class="num">${Math.round(s.sMaxMin)}</span></td>
+            <td><span class="num" style="${vState.flowMode === 'manual' && wellQ > 0 && s.sFlow > wellQ * 1.01 ? 'color:var(--danger);font-weight:700;' : ''}">${fmt(s.sFlow, 1)}</span></td>
+            <td><strong class="num">${fmt(s.sWater, 1)}</strong></td>
+          </tr>
+        `).join('');
+
+        renderShiftTimelineSvg(shiftSummaries);
+      }
+
+      function renderShiftTimelineSvg(summaries) {
+        const svg = el('shiftTimelineSvg');
+        if (!summaries.length) {
+          svg.innerHTML = `<text x="270" y="105" text-anchor="middle" direction="rtl" font-size="13" fill="#6d7b70">لا توجد ورديات مسجلة</text>`;
+          return;
+        }
+        const totalMin = Math.max(1, summaries.reduce((acc, s) => acc + s.sMaxMin, 0));
+        const maxRows = Math.max(summaries.length, 1);
+        const topPad = 28;
+        const rowH = Math.min(34, 150 / maxRows);
+        const height = Math.max(156, topPad + summaries.length * rowH + 34);
+        svg.setAttribute('viewBox', `0 0 540 ${height}`);
+
+        const colors = ['#1c543e', '#1e5b68', '#2c6f52', '#356a7c', '#7c6220', '#5b3b75'];
+        const barAreaX = 94;
+        const barAreaW = 342;
+        const waterX = 448;
+
+        let cursorMin = 0;
+        let barsHtml = '';
+        summaries.forEach((s, i) => {
+          const y = topPad + i * rowH;
+          const x = barAreaX + (cursorMin / totalMin) * barAreaW;
+          const w = Math.max(10, (s.sMaxMin / totalMin) * barAreaW);
+          const color = colors[i % colors.length];
+          cursorMin += s.sMaxMin;
+
+          barsHtml += `
+            <text x="44" y="${y + rowH * 0.62}" text-anchor="middle" direction="rtl" font-size="12" font-weight="600" fill="#1c241d">وردية ${s.shift}</text>
+            <rect x="${barAreaX}" y="${y + 5}" width="${barAreaW}" height="${rowH - 10}" rx="4" fill="#eef0ea"></rect>
+            <rect x="${x}" y="${y + 5}" width="${Math.min(w, barAreaX + barAreaW - x)}" height="${rowH - 10}" rx="4" fill="${color}"></rect>
+            <text x="${waterX}" y="${y + rowH * 0.62}" text-anchor="start" direction="ltr" font-size="11" font-family="ui-monospace, Consolas, monospace" fill="#526055">${fmt(s.sWater, 1)} m³</text>
+          `;
+        });
+
+        const axisY = topPad + summaries.length * rowH + 14;
+        const midMin = Math.round(totalMin / 2);
+        svg.innerHTML = `
+          <text x="${barAreaX + barAreaW / 2}" y="15" text-anchor="middle" direction="rtl" font-size="11" fill="#6d7b70">التسلسل الزمني (دقيقة)</text>
+          <text x="${waterX}" y="15" text-anchor="start" direction="rtl" font-size="11" fill="#6d7b70">المياه</text>
+          ${barsHtml}
+          <line x1="${barAreaX}" y1="${axisY - 8}" x2="${barAreaX + barAreaW}" y2="${axisY - 8}" stroke="#d9dfd5" stroke-width="1"></line>
+          <text x="${barAreaX}" y="${axisY + 6}" text-anchor="start" direction="ltr" font-size="11" font-family="ui-monospace, Consolas, monospace" fill="#6d7b70">0</text>
+          <text x="${barAreaX + barAreaW / 2}" y="${axisY + 6}" text-anchor="middle" direction="ltr" font-size="11" font-family="ui-monospace, Consolas, monospace" fill="#6d7b70">${midMin} min</text>
+          <text x="${barAreaX + barAreaW}" y="${axisY + 6}" text-anchor="end" direction="ltr" font-size="11" font-family="ui-monospace, Consolas, monospace" fill="#6d7b70">${Math.round(totalMin)} min</text>
+        `;
+      }
+
+      // ---- Tab Switching ----
+      function switchTab(tabId) {
+        state.activeTab = tabId;
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          const active = b.dataset.tab === tabId;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        document.querySelectorAll('.module-panel').forEach(p => {
+          p.classList.toggle('active', p.id === `panel-${tabId}`);
+        });
+        saveState();
+      }
+
+      function escapeHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, s => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[s]));
+      }
+
+      function escapeAttr(str) {
+        return escapeHtml(str);
+      }
+
+      // ---- Sync Form Inputs from State ----
+      function populateInputs() {
+        el('farmArea').value = state.farm.area;
+        el('spacingRow').value = state.farm.spacingRow;
+        el('spacingTree').value = state.farm.spacingTree;
+
+        el('pvcPn').value = state.hydraulics.pn;
+        el('pvcId').value = state.hydraulics.idMm;
+        el('pvcFlow').value = state.hydraulics.flow;
+        el('pvcLength').value = state.hydraulics.length;
+        el('pvcC').value = state.hydraulics.c;
+        el('pvcMinor').value = state.hydraulics.minorPct;
+
+        el('meterStart').value = state.well.start;
+        el('meterEnd').value = state.well.end;
+        el('wellTimeVal').value = state.well.timeVal;
+        el('shiftDurationH').value = state.well.shiftHours;
+        el('shiftAreaFeddan').value = state.well.shiftArea;
+        el('irrEfficiency').value = state.well.efficiency;
+
+        el('targetN').value = state.fertigation.targets.n;
+        el('targetP').value = state.fertigation.targets.p;
+        el('targetK').value = state.fertigation.targets.k;
+        el('targetCa').value = state.fertigation.targets.ca;
+        el('targetMg').value = state.fertigation.targets.mg;
+      }
+
+      function renderAll() {
+        renderFarmProfile();
+        renderWell();
+        renderHydraulics();
+        renderFertigation();
+        renderValves();
+      }
+
+      // ---- Event Wiring ----
+      function bindEvents() {
+        // Tabs
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        // Print date
+        el('printDate').textContent = new Date().toLocaleDateString('en-GB');
+
+        // Header buttons
+        el('btnPrintReport').addEventListener('click', () => {
+          el('printDate').textContent = new Date().toLocaleDateString('en-GB');
+          window.print();
+        });
+
+        el('btnResetDefaults').addEventListener('click', () => {
+          if (confirm('هل تريد إعادة جميع القيم والجداول إلى الإعدادات الافتراضية؟')) {
+            state = createDefaultState();
+            localStorage.removeItem(STORAGE_KEY);
+            populateInputs();
+            switchTab(state.activeTab);
+            renderAll();
+            showToast('تمت إعادة الإعدادات الافتراضية');
+          }
+        });
+
+        el('btnExportJson').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `grape-irrigation-config-${new Date().toISOString().slice(0, 10)}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('تم تصدير ملف الإعدادات JSON');
+        });
+
+        el('btnImportJson').addEventListener('click', () => el('importFileInput').click());
+        el('importFileInput').addEventListener('change', e => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = ev => {
+            try {
+              const parsed = JSON.parse(ev.target.result);
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+              state = loadState();
+              populateInputs();
+              switchTab(state.activeTab);
+              renderAll();
+              showToast('تم استيراد الإعدادات بنجاح');
+            } catch (err) {
+              alert('ملف JSON غير صالح.');
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        // Copy buttons (delegated)
+        document.body.addEventListener('click', e => {
+          const copyBtn = e.target.closest('.copy-btn');
+          if (!copyBtn) return;
+          const targetId = copyBtn.dataset.copyTarget;
+          const targetEl = el(targetId);
+          if (targetEl) copyText(targetEl.textContent.replace(/,/g, '').trim());
+        });
+
+        // Farm profile inputs
+        ['farmArea', 'spacingRow', 'spacingTree'].forEach(id => {
+          el(id).addEventListener('input', () => {
+            state.farm.area = parseFloat(el('farmArea').value) || 0;
+            state.farm.spacingRow = parseFloat(el('spacingRow').value) || 5;
+            state.farm.spacingTree = parseFloat(el('spacingTree').value) || 4;
+            saveState();
+            renderAll();
+          });
+        });
+
+        // Hydraulics inputs
+        document.querySelectorAll('#dnSelector .dn-pill').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const od = Number(btn.dataset.od);
+            state.hydraulics.od = od;
+            state.hydraulics.idManual = false;
+            state.hydraulics.idMm = PVC_PIPES[state.hydraulics.pn][od].id;
+            el('pvcId').value = state.hydraulics.idMm;
+            saveState();
+            renderHydraulics();
+          });
+        });
+
+        el('pvcPn').addEventListener('change', () => {
+          state.hydraulics.pn = el('pvcPn').value;
+          if (!state.hydraulics.idManual) {
+            state.hydraulics.idMm = PVC_PIPES[state.hydraulics.pn][state.hydraulics.od].id;
+            el('pvcId').value = state.hydraulics.idMm;
+          }
+          saveState();
+          renderHydraulics();
+        });
+
+        el('pvcId').addEventListener('input', () => {
+          state.hydraulics.idManual = true;
+          state.hydraulics.idMm = parseFloat(el('pvcId').value) || 0;
+          saveState();
+          renderHydraulics();
+        });
+
+        ['pvcFlow', 'pvcLength', 'pvcC', 'pvcMinor'].forEach(id => {
+          el(id).addEventListener('input', () => {
+            state.hydraulics.flow = parseFloat(el('pvcFlow').value) || 0;
+            state.hydraulics.length = parseFloat(el('pvcLength').value) || 0;
+            state.hydraulics.c = parseFloat(el('pvcC').value) || 150;
+            state.hydraulics.minorPct = parseFloat(el('pvcMinor').value) || 0;
+            saveState();
+            renderHydraulics();
+          });
+        });
+
+        // Click row in comparison table
+        el('pvcComparisonBody').addEventListener('click', e => {
+          const row = e.target.closest('tr[data-pick-od]');
+          if (!row) return;
+          const od = Number(row.dataset.pickOd);
+          state.hydraulics.od = od;
+          state.hydraulics.idManual = false;
+          state.hydraulics.idMm = PVC_PIPES[state.hydraulics.pn][od].id;
+          el('pvcId').value = state.hydraulics.idMm;
+          saveState();
+          renderHydraulics();
+          showToast(`تم اختيار قطر ${od} mm`);
+        });
+
+        // Pull well flow into hydraulics
+        el('btnPullWellFlow').addEventListener('click', () => {
+          const calc = getWellFlow();
+          if (!calc.valid || calc.flowM3h <= 0) {
+            showToast('تأكد أولاً من صحة قراءات البئر');
+            return;
+          }
+          state.hydraulics.flow = Number(calc.flowM3h.toFixed(2));
+          el('pvcFlow').value = state.hydraulics.flow;
+          saveState();
+          renderHydraulics();
+          showToast(`تم تطبيق تصرف البئر (${fmt(calc.flowM3h, 1)} m³/h)`);
+        });
+
+        // Well inputs
+        ['meterStart', 'meterEnd', 'wellTimeVal', 'shiftDurationH', 'shiftAreaFeddan', 'irrEfficiency'].forEach(id => {
+          el(id).addEventListener('input', () => {
+            state.well.start = parseFloat(el('meterStart').value) || 0;
+            state.well.end = parseFloat(el('meterEnd').value) || 0;
+            state.well.timeVal = parseFloat(el('wellTimeVal').value) || 0;
+            state.well.shiftHours = parseFloat(el('shiftDurationH').value) || 1;
+            state.well.shiftArea = parseFloat(el('shiftAreaFeddan').value) || 1;
+            state.well.efficiency = parseFloat(el('irrEfficiency').value) || 90;
+            saveState();
+            renderWell();
+            renderValves();
+          });
+        });
+
+        [el('timeUnitSec'), el('timeUnitMin')].forEach(btn => {
+          btn.addEventListener('click', () => {
+            const nextUnit = btn.dataset.unit;
+            if (state.well.timeUnit !== nextUnit) {
+              const cur = parseFloat(el('wellTimeVal').value) || 0;
+              const converted = nextUnit === 'sec' ? cur * 60 : cur / 60;
+              state.well.timeUnit = nextUnit;
+              state.well.timeVal = Number(converted.toFixed(2));
+              el('wellTimeVal').value = state.well.timeVal;
+              saveState();
+              renderWell();
+              renderValves();
+            }
+          });
+        });
+
+        el('btnSyncWellToAll').addEventListener('click', () => {
+          const calc = getWellFlow();
+          if (!calc.valid || calc.flowM3h <= 0) {
+            showToast('قراءات البئر غير صالحة للتطبيق');
+            return;
+          }
+          state.hydraulics.flow = Number(calc.flowM3h.toFixed(2));
+          el('pvcFlow').value = state.hydraulics.flow;
+          saveState();
+          renderHydraulics();
+          renderValves();
+          showToast(`تمت مزامنة تصرف البئر (${fmt(calc.flowM3h, 1)} m³/h) مع الحاسبة والمحابس`);
+        });
+
+        // Fertigation targets
+        ['targetN', 'targetP', 'targetK', 'targetCa', 'targetMg'].forEach(id => {
+          el(id).addEventListener('input', () => {
+            state.fertigation.targets.n  = parseFloat(el('targetN').value)  || 0;
+            state.fertigation.targets.p  = parseFloat(el('targetP').value)  || 0;
+            state.fertigation.targets.k  = parseFloat(el('targetK').value)  || 0;
+            state.fertigation.targets.ca = parseFloat(el('targetCa').value) || 0;
+            state.fertigation.targets.mg = parseFloat(el('targetMg').value) || 0;
+            saveState();
+            renderFertigation();
+          });
+        });
+
+        // Fertigation mix mode
+        [el('mixModeSingle'), el('mixModeSplit')].forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.fertigation.mixMode = btn.dataset.mode;
+            saveState();
+            renderFertigation();
+          });
+        });
+
+        // Presets
+        el('btnPresetSafe').addEventListener('click', () => {
+          state.fertigation.mixMode = 'split';
+          state.fertigation.items.forEach(it => {
+            it.enabled = ['ca_nitrate', 'mg_nitrate', 'map', 'sop', 'fe_chelate', 'zn_chelate'].includes(it.id);
+          });
+          saveState();
+          renderFertigation();
+          showToast('تم تحميل برنامج عنب آمن ومفصول على خزانين (A / B)');
+        });
+
+        el('btnPresetConflict').addEventListener('click', () => {
+          state.fertigation.mixMode = 'single';
+          state.fertigation.items.forEach(it => {
+            it.enabled = ['ca_nitrate', 'phosphoric_acid', 'sop', 'humic', 'fe_chelate'].includes(it.id);
+          });
+          saveState();
+          renderFertigation();
+          showToast('تم تحميل حالة اختبار لكشف تعارضات الترسيب');
+        });
+
+        // Fertilizer table events (delegated)
+        el('fertilizerTableBody').addEventListener('change', e => {
+          if (e.target.classList.contains('fert-check')) {
+            const idx = Number(e.target.dataset.idx);
+            state.fertigation.items[idx].enabled = e.target.checked;
+            saveState();
+            renderFertigation();
+          }
+        });
+
+        el('fertilizerTableBody').addEventListener('input', e => {
+          if (e.target.classList.contains('fert-dose')) {
+            const idx = Number(e.target.dataset.idx);
+            state.fertigation.items[idx].dose = parseFloat(e.target.value) || 0;
+            saveState();
+            updateFertigationOutputsInPlace();
+          }
+        });
+
+        el('fertilizerTableBody').addEventListener('click', e => {
+          if (e.target.classList.contains('fert-del')) {
+            const idx = Number(e.target.dataset.idx);
+            state.fertigation.items.splice(idx, 1);
+            saveState();
+            renderFertigation();
+          }
+        });
+
+        // Add custom fertilizer
+        el('btnAddCustomFert').addEventListener('click', () => {
+          const name = el('custName').value.trim();
+          if (!name) {
+            showToast('أدخل اسم السماد المخصص أولاً');
+            return;
+          }
+          const grp = el('custGroup').value;
+          const recTank = grp === 'ca' || grp === 'chelate' || grp === 'neutral' ? 'A'
+            : grp === 'acid' ? 'C'
+            : grp === 'humic' ? 'SEP' : 'B';
+
+          state.fertigation.items.push({
+            id: `custom_${Date.now()}`,
+            name,
+            enabled: true,
+            dose: 1.0,
+            n: parseFloat(el('custN').value) || 0,
+            p: parseFloat(el('custP').value) || 0,
+            k: parseFloat(el('custK').value) || 0,
+            ca: parseFloat(el('custCa').value) || 0,
+            mg: parseFloat(el('custMg').value) || 0,
+            tags: [grp],
+            recTank,
+            note: 'سماد مخصص مضاف يدوياً',
+            custom: true
+          });
+          el('custName').value = '';
+          el('custN').value = 0; el('custP').value = 0; el('custK').value = 0; el('custCa').value = 0; el('custMg').value = 0;
+          saveState();
+          renderFertigation();
+          showToast(`تمت إضافة "${name}" وفحص توافقه`);
+        });
+
+        // Valve controls
+        [el('valveFlowAuto'), el('valveFlowManual')].forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.valves.flowMode = btn.dataset.flowmode;
+            saveState();
+            renderValves();
+          });
+        });
+
+        el('btnEqualSplit').addEventListener('click', () => {
+          const count = state.valves.items.length;
+          if (!count) return;
+          const equalArea = Number(((Number(state.farm.area) || 10) / count).toFixed(2));
+          state.valves.items.forEach(v => { v.area = equalArea; });
+          saveState();
+          renderValves();
+          showToast(`تم توزيع المساحة بالتساوي (${equalArea} فدان/محبس)`);
+        });
+
+        el('btnAddValve').addEventListener('click', () => {
+          const nextNum = state.valves.items.length + 1;
+          const wellCalc = getWellFlow();
+          state.valves.items.push({
+            id: `v_${Date.now()}`,
+            name: `محبس ${nextNum}`,
+            area: 0,
+            shift: nextNum,
+            minutes: 90,
+            manualFlow: wellCalc.valid ? Number(wellCalc.flowM3h.toFixed(1)) : 50
+          });
+          saveState();
+          renderValves();
+        });
+
+        el('valveTableBody').addEventListener('input', e => {
+          const idx = Number(e.target.dataset.idx);
+          const item = state.valves.items[idx];
+          if (!item) return;
+
+          if (e.target.classList.contains('valve-name')) {
+            item.name = e.target.value;
+            saveState();
+            return;
+          }
+          if (e.target.classList.contains('valve-area')) item.area = parseFloat(e.target.value) || 0;
+          if (e.target.classList.contains('valve-shift')) item.shift = Math.max(1, parseInt(e.target.value, 10) || 1);
+          if (e.target.classList.contains('valve-min')) item.minutes = Math.max(0, parseFloat(e.target.value) || 0);
+          if (e.target.classList.contains('valve-flow')) item.manualFlow = Math.max(0, parseFloat(e.target.value) || 0);
+
+          saveState();
+          updateValveOutputsInPlace();
+        });
+
+        el('valveTableBody').addEventListener('click', e => {
+          if (e.target.classList.contains('valve-del')) {
+            if (state.valves.items.length <= 1) {
+              showToast('يجب إبقاء محبس واحد على الأقل');
+              return;
+            }
+            const idx = Number(e.target.dataset.idx);
+            state.valves.items.splice(idx, 1);
+            saveState();
+            renderValves();
+          }
+        });
+      }
+
+      // Update valve calculated columns without rebuilding focused inputs
+      function updateValveOutputsInPlace() {
+        const vState = state.valves;
+        const farmArea = Math.max(0.1, Number(state.farm.area) || 10);
+        const vpf = getVinesPerFeddan();
+        const wellCalc = getWellFlow();
+        const wellQ = wellCalc.valid ? wellCalc.flowM3h : 0;
+
+        const shiftGroups = {};
+        vState.items.forEach(v => {
+          const s = Math.max(1, parseInt(v.shift, 10) || 1);
+          if (!shiftGroups[s]) shiftGroups[s] = [];
+          shiftGroups[s].push(v);
+        });
+
+        const trs = el('valveTableBody').querySelectorAll('tr');
+        let sumArea = 0, sumWater = 0, sumVines = 0;
+        const rows = [];
+
+        vState.items.forEach((v, idx) => {
+          const area = Math.max(0, Number(v.area) || 0);
+          const shift = Math.max(1, parseInt(v.shift, 10) || 1);
+          const mins = Math.max(0, Number(v.minutes) || 0);
+          const countInShift = (shiftGroups[shift] || []).length || 1;
+          const qValve = vState.flowMode === 'auto' ? (wellQ / countInShift) : Math.max(0, Number(v.manualFlow) || 0);
+          const waterM3 = qValve * (mins / 60);
+          const vines = area * vpf;
+          const perFeddan = area > 0 ? waterM3 / area : 0;
+          const perVineL = vines > 0 ? (waterM3 / vines) * 1000 : 0;
+
+          sumArea += area; sumWater += waterM3; sumVines += vines;
+          rows.push({ v, area, shift, mins, qValve, waterM3, vines, perFeddan, perVineL });
+
+          if (trs[idx]) {
+            const tds = trs[idx].querySelectorAll('td');
+            if (tds[2]) tds[2].innerHTML = `<span class="num">${Math.round(vines).toLocaleString('en-US')}</span>`;
+            if (vState.flowMode === 'auto' && tds[5]) tds[5].innerHTML = `<span class="num" style="color:var(--text-muted);">${fmt(qValve, 1)}</span>`;
+            if (tds[6]) tds[6].innerHTML = `<strong class="num">${fmt(waterM3, 1)}</strong>`;
+            if (tds[7]) tds[7].innerHTML = `<span class="num">${fmt(perFeddan, 1)}</span>`;
+            if (tds[8]) tds[8].innerHTML = `<span class="num">${fmt(perVineL, 1)}</span>`;
+          }
+        });
+
+        const shiftKeys = Object.keys(shiftGroups).map(Number).sort((a, b) => a - b);
+        let totalShiftMinutes = 0;
+        let overloadShifts = [];
+        const shiftSummaries = shiftKeys.map(sk => {
+          const list = rows.filter(r => r.shift === sk);
+          const sArea = list.reduce((acc, r) => acc + r.area, 0);
+          const sMaxMin = Math.max(...list.map(r => r.mins), 0);
+          const sFlow = list.reduce((acc, r) => acc + r.qValve, 0);
+          const sWater = list.reduce((acc, r) => acc + r.waterM3, 0);
+          totalShiftMinutes += sMaxMin;
+          if (vState.flowMode === 'manual' && wellQ > 0 && sFlow > wellQ * 1.01) {
+            overloadShifts.push({ shift: sk, flow: sFlow });
+          }
+          return { shift: sk, count: list.length, sArea, sMaxMin, sFlow, sWater };
+        });
+
+        const areaDiff = Math.abs(sumArea - farmArea);
+        el('outValveSumArea').textContent = fmt(sumArea, 2);
+        el('kpiTotalValveArea').className = areaDiff <= 0.05 ? 'kpi safe' : 'kpi warn';
+        el('outValveAreaStatus').textContent = areaDiff <= 0.05
+          ? 'مطابق لمساحة المزرعة'
+          : (sumArea > farmArea ? `أكبر من المزرعة بـ ${fmt(sumArea - farmArea, 2)} فدان` : `أقل من المزرعة بـ ${fmt(farmArea - sumArea, 2)} فدان`);
+
+        el('outValveTotalWater').textContent = fmt(sumWater, 1);
+        el('outValveAvgPerFeddan').textContent = fmt(sumArea > 0 ? sumWater / sumArea : 0, 1);
+        el('outTotalShiftMinutes').textContent = Math.round(totalShiftMinutes).toLocaleString('en-US');
+        el('outTotalShiftHours').textContent = fmt(totalShiftMinutes / 60, 1);
+        el('outShiftCount').textContent = shiftKeys.length;
+        el('outValveAvgPerVine').textContent = fmt(sumVines > 0 ? (sumWater / sumVines) * 1000 : 0, 1);
+
+        el('valveAlertBox').innerHTML = overloadShifts.length
+          ? `<div class="alert danger"><span class="alert-icon">${iconSvg('danger')}</span><div><strong>تجاوز تصرف البئر في بعض الورديات</strong><span>${overloadShifts.map(o => `الوردية ${o.shift} تحتاج ${fmt(o.flow, 1)} m³/h`).join(' — ')} بينما تصرف البئر الفعلي ${fmt(wellQ, 1)} m³/h فقط.</span></div></div>`
+          : '';
+
+        el('valveTableFoot').innerHTML = `
+          <tr>
+            <td>الإجمالي</td>
+            <td><span class="num">${fmt(sumArea, 2)}</span></td>
+            <td><span class="num">${Math.round(sumVines).toLocaleString('en-US')}</span></td>
+            <td><span class="num">${shiftKeys.length}</span> ورديات</td>
+            <td><span class="num">${Math.round(totalShiftMinutes)}</span> min</td>
+            <td><span class="num">${fmt(wellQ, 1)}</span></td>
+            <td><span class="num">${fmt(sumWater, 1)}</span> m³</td>
+            <td><span class="num">${fmt(sumArea > 0 ? sumWater / sumArea : 0, 1)}</span></td>
+            <td><span class="num">${fmt(sumVines > 0 ? (sumWater / sumVines) * 1000 : 0, 1)}</span></td>
+            <td class="no-print"></td>
+          </tr>
+        `;
+
+        el('shiftSummaryBody').innerHTML = shiftSummaries.map(s => `
+          <tr>
+            <td><strong>وردية <span class="num">${s.shift}</span></strong></td>
+            <td><span class="num">${s.count}</span> محبس</td>
+            <td><span class="num">${fmt(s.sArea, 2)}</span></td>
+            <td><span class="num">${Math.round(s.sMaxMin)}</span></td>
+            <td><span class="num" style="${vState.flowMode === 'manual' && wellQ > 0 && s.sFlow > wellQ * 1.01 ? 'color:var(--danger);font-weight:700;' : ''}">${fmt(s.sFlow, 1)}</span></td>
+            <td><strong class="num">${fmt(s.sWater, 1)}</strong></td>
+          </tr>
+        `).join('');
+
+        renderShiftTimelineSvg(shiftSummaries);
+      }
+
+      // Initialize
+      populateInputs();
+      bindEvents();
+      switchTab(state.activeTab || 'hydraulics');
+      renderAll();
+    })();
+  </script>
+  <script>
+    // PWA installation: makes the platform installable from the browser when hosted over HTTPS.
+    (() => {
+      const installBtn = document.getElementById('installAppBtn');
+      let deferredPrompt = null;
+      window.addEventListener('beforeinstallprompt', (event) => {
+        event.preventDefault();
+        deferredPrompt = event;
+        installBtn.hidden = false;
+      });
+      installBtn.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        installBtn.hidden = true;
+      });
+      window.addEventListener('appinstalled', () => {
+        installBtn.hidden = true;
+        const label = document.getElementById('saveStatusText');
+        if (label) label.textContent = 'التطبيق مثبت على الجهاز';
+      });
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(() => {}));
+      }
+    })();
+  </script>
+</body>
+</html>

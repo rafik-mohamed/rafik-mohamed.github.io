@@ -1,5 +1,5 @@
 // Tank Battle — service worker
-const CACHE = 'tank-v1';
+const CACHE = 'tank-v2';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', (event) => {

@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1d3557">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Tank Battle — معركة الدبابات</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; background: #101c2e; overscroll-behavior: none; }
+  body { font-family: system-ui, "Segoe UI", Tahoma, Arial, sans-serif; color: #fff; touch-action: none; user-select: none; -webkit-user-select: none; }
+  #wrap { position: fixed; inset: 0; }
+  canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  button { font-family: inherit; }
+
+  /* ---------- HUD ---------- */
+  #hud { position: absolute; top: 0; left: 0; right: 0; display: none; padding: 8px 10px; pointer-events: none; z-index: 5; }
+  #hud.on { display: block; }
+  .hudrow { display: flex; align-items: flex-start; gap: 8px; direction: ltr; }
+  .side { flex: 1; min-width: 0; }
+  .side .nm { font-weight: 800; font-size: clamp(12px, 2.4vw, 18px); text-shadow: 0 1px 3px rgba(0,0,0,.7); display: flex; justify-content: space-between; }
+  .side.enemy .nm { flex-direction: row-reverse; }
+  .bar { height: clamp(12px, 2.6vw, 20px); background: rgba(0,0,0,.55); border: 2px solid rgba(255,255,255,.75); border-radius: 6px; overflow: hidden; margin-top: 2px; }
+  .bar > div { height: 100%; transition: width .5s ease; }
+  #phpFill { background: linear-gradient(180deg,#7cc7ff,#2f7fe0); }
+  #ehpFill { background: linear-gradient(180deg,#ffb27c,#e4572e); float: right; }
+  #windBox { text-align: center; min-width: 92px; background: rgba(10,20,38,.55); border: 1px solid rgba(255,255,255,.35); border-radius: 10px; padding: 3px 8px 5px; }
+  #windBox .t { font-size: 11px; opacity: .85; font-weight: 700; }
+  #windVal { font-size: clamp(16px,3.4vw,24px); font-weight: 900; line-height: 1.1; }
+  #turnMsg { text-align: center; font-weight: 800; font-size: clamp(13px,2.8vw,20px); text-shadow: 0 1px 4px rgba(0,0,0,.8); margin-top: 4px; min-height: 1.3em; }
+  .iconbtn { pointer-events: auto; background: rgba(10,20,38,.6); color: #fff; border: 1px solid rgba(255,255,255,.4); border-radius: 10px; font-size: 18px; width: 42px; height: 42px; cursor: pointer; flex: none; }
+
+  /* ---------- Controls ---------- */
+  #controls { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; display: none; gap: 10px; align-items: stretch;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); background: linear-gradient(180deg, rgba(8,16,30,0), rgba(8,16,30,.85) 32%); direction: ltr; }
+  #controls.on { display: flex; }
+  .ctl { flex: 1.25; background: rgba(13,26,46,.78); border: 1px solid rgba(255,255,255,.25); border-radius: 12px; padding: 6px 12px 8px; min-width: 0; }
+  .ctl label { display: flex; justify-content: space-between; font-weight: 800; font-size: clamp(12px,2.4vw,16px); }
+  .ctl label b { color: #ffd23f; font-variant-numeric: tabular-nums; }
+  .ctl input[type=range] { width: 100%; height: 38px; accent-color: #ffd23f; cursor: pointer; touch-action: none; }
+  #weaponBtn { flex: .95; border-radius: 12px; border: 2px solid rgba(255,255,255,.45); background: linear-gradient(180deg,#3a5a86,#22395c); color: #fff;
+    font-weight: 900; font-size: clamp(13px,2.8vw,19px); cursor: pointer; padding: 4px 6px; line-height: 1.25; }
+  #weaponBtn small { display: block; font-weight: 700; opacity: .85; font-size: .72em; }
+  #fireBtn { flex: 1; border-radius: 14px; border: 3px solid #ffb3a0; background: linear-gradient(180deg,#ff7a45,#d63c14); color: #fff;
+    font-weight: 900; font-size: clamp(20px,4.6vw,32px); letter-spacing: 1px; cursor: pointer; box-shadow: 0 4px 18px rgba(214,60,20,.55); }
+  #fireBtn:active { transform: scale(.97); }
+  button:disabled, input:disabled { opacity: .45; cursor: default; }
+
+  /* ---------- Overlays / screens ---------- */
+  .overlay { position: absolute; inset: 0; z-index: 10; display: none; flex-direction: column; align-items: center;
+    gap: 12px; padding: 16px; text-align: center; overflow-y: auto; touch-action: pan-y;
+    background: radial-gradient(ellipse at 50% 30%, rgba(29,53,87,.5), rgba(8,16,30,.9)); }
+  .overlay.on { display: flex; animation: fadeUp .35s ease; }
+  .overlay.center { justify-content: center; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  h1 { font-size: clamp(36px, 8.5vw, 80px); font-weight: 900; letter-spacing: 2px; line-height: 1;
+    background: linear-gradient(180deg,#ffe9a8,#f5a623 60%,#c96a12); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 3px 6px rgba(0,0,0,.65)); direction: ltr; }
+  h2 { font-size: clamp(24px,5.5vw,40px); font-weight: 900; color: #ffe9a8; text-shadow: 0 2px 6px rgba(0,0,0,.7); }
+  .subtitle { font-size: clamp(14px,3.2vw,21px); font-weight: 800; color: #cfe4ff; text-shadow: 0 1px 4px #000; }
+  .bigbtn { background: linear-gradient(180deg,#ffb347,#e4572e); border: 3px solid #ffd9c4; color: #fff; font-weight: 900;
+    font-size: clamp(21px,4.8vw,32px); padding: 11px 52px; border-radius: 16px; cursor: pointer; box-shadow: 0 6px 24px rgba(228,87,46,.5); }
+  .bigbtn:active { transform: scale(.97); }
+  .menubtn { background: linear-gradient(180deg,rgba(58,90,134,.95),rgba(34,57,92,.95)); border: 2px solid rgba(255,255,255,.45); color: #fff;
+    font-weight: 900; font-size: clamp(15px,3.4vw,20px); padding: 11px 22px; border-radius: 13px; cursor: pointer; min-width: 150px; }
+  .menubtn:active { transform: scale(.97); }
+  .ghostbtn { background: rgba(255,255,255,.12); border: 2px solid rgba(255,255,255,.5); color: #fff; font-weight: 800;
+    font-size: clamp(15px,3.4vw,20px); padding: 9px 30px; border-radius: 12px; cursor: pointer; }
+  .rowbtns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .seg { display: flex; border: 2px solid rgba(255,255,255,.5); border-radius: 12px; overflow: hidden; }
+  .seg button { background: rgba(13,26,46,.85); color: #cfe4ff; border: 0; padding: 9px 24px; font-weight: 900; font-size: clamp(14px,3.2vw,19px); cursor: pointer; }
+  .seg button.sel { background: #ffd23f; color: #40260a; }
+  .panel { max-width: 680px; width: 100%; background: rgba(10,20,38,.78); border: 1px solid rgba(255,255,255,.3); border-radius: 14px;
+    padding: 12px 18px; font-size: clamp(13px,3vw,17px); line-height: 1.9; font-weight: 600; }
+  .panel b { color: #ffd23f; }
+  #coinsBar { font-weight: 900; font-size: clamp(16px,3.8vw,23px); color: #ffd23f; text-shadow: 0 1px 4px #000;
+    background: rgba(10,20,38,.7); border: 1px solid rgba(255,210,63,.55); padding: 5px 20px; border-radius: 999px; }
+  #record { font-weight: 800; color: #ffe9a8; font-size: clamp(13px,3vw,18px); text-shadow: 0 1px 4px #000; }
+  #endTitle { font-size: clamp(40px,9.5vw,88px); }
+  #breakdown { text-align: right; line-height: 2; }
+  #breakdown .tot { border-top: 1px dashed rgba(255,255,255,.4); font-weight: 900; color: #ffd23f; }
+
+  /* garage */
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 12px; width: 100%; max-width: 980px; }
+  .card { background: rgba(13,26,46,.88); border: 2px solid rgba(255,255,255,.25); border-radius: 16px; padding: 10px 12px; text-align: center; }
+  .card.selected { border-color: #ffd23f; box-shadow: 0 0 16px rgba(255,210,63,.45); }
+  .card canvas { width: 100%; height: 86px; background: linear-gradient(180deg,#7fb2d9,#f2cf9b 78%,#a06a35 79%); border-radius: 10px; }
+  .card .tname { font-weight: 900; font-size: 19px; margin-top: 6px; }
+  .rarity { font-size: 12px; font-weight: 900; padding: 1px 10px; border-radius: 999px; display: inline-block; margin: 2px 0 6px; }
+  .r-common { background: #5b6b7c; } .r-advanced { background: #2f7fe0; }
+  .r-rare { background: #8b46c7; } .r-legendary { background: linear-gradient(90deg,#f5a623,#e4572e); }
+  .stats { text-align: right; font-size: 13px; font-weight: 700; line-height: 1.55; }
+  .statbar { height: 8px; background: rgba(255,255,255,.15); border-radius: 4px; overflow: hidden; margin: 1px 0 5px; }
+  .statbar > div { height: 100%; background: linear-gradient(90deg,#ffd23f,#ff8c42); }
+  .cardbtn { width: 100%; margin-top: 8px; padding: 10px; border-radius: 11px; border: 2px solid rgba(255,255,255,.45);
+    background: linear-gradient(180deg,#3a9e5f,#22703f); color: #fff; font-weight: 900; font-size: 16px; cursor: pointer; }
+  .cardbtn.use { background: linear-gradient(180deg,#3a5a86,#22395c); }
+  .cardbtn.current { background: rgba(255,210,63,.25); color: #ffd23f; border-color: #ffd23f; }
+  .upgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap: 12px; width: 100%; max-width: 980px; }
+  .upcard { background: rgba(13,26,46,.88); border: 1px solid rgba(255,255,255,.3); border-radius: 14px; padding: 12px; }
+  .pips { letter-spacing: 3px; color: #ffd23f; font-size: 17px; }
+  .ammorow { display: flex; align-items: center; gap: 10px; justify-content: space-between; padding: 7px 2px; border-bottom: 1px solid rgba(255,255,255,.14); text-align: right; }
+  .ammorow:last-child { border-bottom: 0; }
+  .buyammo { background: linear-gradient(180deg,#3a9e5f,#22703f); border: 1px solid rgba(255,255,255,.45); color: #fff;
+    font-weight: 900; border-radius: 9px; padding: 7px 14px; cursor: pointer; flex: none; }
+
+  /* levels */
+  .worldblock { width: 100%; max-width: 860px; text-align: right; }
+  .worldblock h3 { font-size: clamp(17px,3.8vw,23px); font-weight: 900; margin: 8px 2px; text-shadow: 0 1px 4px #000; }
+  .lvlgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .lvlbtn { padding: 14px 4px; border-radius: 14px; border: 2px solid rgba(255,255,255,.45); color: #fff; cursor: pointer;
+    font-weight: 900; font-size: clamp(16px,3.6vw,22px); line-height: 1.35; }
+  .lvlbtn small { display: block; font-size: .62em; font-weight: 800; opacity: .92; }
+  .lvlbtn.locked { opacity: .42; cursor: default; }
+  .lvlbtn.done { border-color: #7be495; }
+  .lvlbtn.boss { border-color: #ffd23f; box-shadow: 0 0 12px rgba(255,210,63,.4); }
+
+  /* achievements / settings */
+  .achrow { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 2px;
+    border-bottom: 1px solid rgba(255,255,255,.14); text-align: right; }
+  .achrow:last-child { border-bottom: 0; }
+  .achrow .done { color: #7be495; font-weight: 900; flex: none; }
+  .achrow .prog { color: #cfe4ff; font-weight: 800; flex: none; }
+  .setrow { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 2px;
+    border-bottom: 1px solid rgba(255,255,255,.14); font-weight: 800; }
+  .setrow:last-child { border-bottom: 0; }
+  .toggle { min-width: 86px; padding: 8px 14px; border-radius: 999px; border: 2px solid rgba(255,255,255,.5);
+    background: rgba(255,255,255,.12); color: #fff; font-weight: 900; cursor: pointer; }
+  .toggle.on { background: #2f9e5f; border-color: #7be495; }
+
+  #toast { position: absolute; z-index: 30; left: 50%; top: 14%; transform: translateX(-50%) translateY(-16px);
+    background: rgba(10,24,16,.94); border: 2px solid #7be495; color: #eaffef; font-weight: 900;
+    font-size: clamp(15px,3.6vw,21px); padding: 12px 26px; border-radius: 14px; opacity: 0; pointer-events: none;
+    transition: opacity .3s, transform .3s; max-width: 92vw; text-align: center; }
+  #toast.show { opacity: 1; transform: translateX(-50%); }
+  #toast.warn { background: rgba(40,14,10,.94); border-color: #ff8a7a; }
+  #rotateHint { position: absolute; z-index: 6; left: 50%; transform: translateX(-50%); bottom: 118px; background: rgba(10,20,38,.78);
+    border: 1px solid rgba(255,255,255,.4); padding: 5px 14px; border-radius: 999px; font-weight: 700; font-size: 13px; display: none; pointer-events: none; }
+  @media (orientation: portrait) { #rotateHint.show { display: block; } }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game"></canvas>
+
+  <div id="hud">
+    <div class="hudrow">
+      <button class="iconbtn" id="pauseBtn" title="إيقاف مؤقت">⏸</button>
+      <div class="side player">
+        <div class="nm"><span id="pName">Falcon — إنت</span><span id="phpTxt">100</span></div>
+        <div class="bar"><div id="phpFill" style="width:100%"></div></div>
+      </div>
+      <div id="windBox"><div class="t">الرياح WIND</div><div id="windVal">— 0</div></div>
+      <div class="side enemy">
+        <div class="nm"><span id="eName">Scorpion — العدو</span><span id="ehpTxt">115</span></div>
+        <div class="bar"><div id="ehpFill" style="width:100%"></div></div>
+      </div>
+      <button class="iconbtn" id="muteBtn" title="الصوت">🔊</button>
+    </div>
+    <div id="turnMsg"></div>
+  </div>
+
+  <div id="rotateHint">📱 لفّ الموبايل بالعرض عشان تلعب أحسن</div>
+  <div id="toast"></div>
+
+  <div id="controls">
+    <div class="ctl">
+      <label><span>الزاوية ANGLE</span><b id="angleVal">45°</b></label>
+      <input type="range" id="angleSlider" min="5" max="85" step="1" value="45" dir="ltr">
+    </div>
+    <div class="ctl">
+      <label><span>القوة POWER</span><b id="powerVal">500</b></label>
+      <input type="range" id="powerSlider" min="100" max="900" step="5" value="500" dir="ltr">
+    </div>
+    <button id="weaponBtn"></button>
+    <button id="fireBtn">FIRE 🔥</button>
+  </div>
+
+  <!-- ===== Main menu ===== -->
+  <div class="overlay center on" id="menu">
+    <h1>TANK BATTLE</h1>
+    <div class="subtitle">معركة الدبابات — مدفعية ورياح وتضاريس بتتدمر 💥</div>
+    <div id="coinsBar">🪙 0</div>
+    <button class="bigbtn" id="playBtn">▶ العب</button>
+    <div class="rowbtns">
+      <button class="menubtn" id="garageBtn">🛠 الجراج والمتجر</button>
+      <button class="menubtn" id="levelsBtn">🗺 المراحل والعوالم</button>
+    </div>
+    <div class="rowbtns">
+      <button class="menubtn" id="achBtn">🏅 الإنجازات</button>
+      <button class="menubtn" id="dailyBtn">🎁 المكافأة اليومية</button>
+      <button class="menubtn" id="settingsBtn">⚙ الإعدادات</button>
+    </div>
+    <div id="record"></div>
+  </div>
+
+  <!-- ===== Garage / shop ===== -->
+  <div class="overlay" id="garage">
+    <h2>🛠 الجراج والمتجر</h2>
+    <div id="coinsBar2" class="subtitle"></div>
+    <div class="cards" id="tankCards"></div>
+    <h2 style="font-size:clamp(19px,4vw,28px)">⬆ تطوير دبابتك</h2>
+    <div class="upgrid" id="upgradeGrid"></div>
+    <h2 style="font-size:clamp(19px,4vw,28px)">🧨 ذخيرة الأسلحة الخاصة</h2>
+    <div class="panel" id="ammoPanel"></div>
+    <button class="ghostbtn" data-back>↩ رجوع للقائمة</button>
+  </div>
+
+  <!-- ===== Levels ===== -->
+  <div class="overlay" id="levels">
+    <h2>🗺 المراحل والعوالم</h2>
+    <div class="subtitle">20 مرحلة في 5 عوالم — كل رابع مرحلة زعيم 👑 بمكافأة كبيرة</div>
+    <div id="levelBlocks" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:6px"></div>
+    <button class="ghostbtn" data-back>↩ رجوع للقائمة</button>
+  </div>
+
+  <!-- ===== Achievements ===== -->
+  <div class="overlay" id="achievements">
+    <h2>🏅 الإنجازات</h2>
+    <div class="panel" id="achPanel"></div>
+    <button class="ghostbtn" data-back>↩ رجوع للقائمة</button>
+  </div>
+
+  <!-- ===== Settings / how to ===== -->
+  <div class="overlay" id="settings">
+    <h2>⚙ الإعدادات وطريقة اللعب</h2>
+    <div class="panel">
+      <div class="setrow"><span>صعوبة العدو</span>
+        <div class="seg" id="diffSeg">
+          <button data-diff="easy">سهل</button><button data-diff="medium">متوسط</button><button data-diff="hard">صعب</button>
+        </div>
+      </div>
+      <div class="setrow"><span>🔊 المؤثرات الصوتية</span><button class="toggle" id="soundToggle"></button></div>
+      <div class="setrow"><span>🎵 الموسيقى</span><button class="toggle" id="musicToggle"></button></div>
+      <div class="setrow"><span>🎯 مساعد التصويب (نقط بداية المسار)</span><button class="toggle" id="aimToggle"></button></div>
+    </div>
+    <div class="panel" style="text-align:right">
+      ظبّط <b>زاوية المدفع</b> و<b>قوة الإطلاق</b> واضرب نار 🔥<br>
+      خد بالك من <b>الرياح</b>: بتزق القذيفة يمين أو شمال وبتتغير كل دور.<br>
+      الأرض <b>بتتدمر</b> من الانفجارات، والإصابة المباشرة ضررها أكبر بكتير.<br>
+      اكسب <b>عملات 🪙</b> من الفوز والضرر والزعماء، واشتري دبابات أقوى وطوّرها من الجراج.<br>
+      الأسلحة: عادية ∞، ثقيلة، انفجار واسع، عنقودية بتتفرع 3، حارقة بتحرق العدو أدوار، ودقيقة خارقة.
+    </div>
+    <button class="ghostbtn" id="resetBtn" style="border-color:#ff8a7a;color:#ffb3a0">🗑 تصفير التقدم كله</button>
+    <button class="ghostbtn" data-back>↩ رجوع للقائمة</button>
+  </div>
+
+  <!-- ===== Pause ===== -->
+  <div class="overlay center" id="pauseScreen">
+    <h2>⏸ إيقاف مؤقت</h2>
+    <button class="bigbtn" id="resumeBtn">▶ كمّل</button>
+    <div class="rowbtns">
+      <button class="menubtn" id="restartBtn">↻ إعادة المرحلة</button>
+      <button class="menubtn" id="pauseMenuBtn">القائمة الرئيسية</button>
+    </div>
+  </div>
+
+  <!-- ===== End ===== -->
+  <div class="overlay center" id="endScreen">
+    <h1 id="endTitle">VICTORY! 🏆</h1>
+    <div class="subtitle" id="endSub"></div>
+    <div class="panel" id="breakdown"></div>
+    <div class="rowbtns">
+      <button class="bigbtn" id="nextBtn">المرحلة اللي بعدها ▶</button>
+      <button class="menubtn" id="againBtn">↻ العب تاني</button>
+      <button class="ghostbtn" id="endMenuBtn">القائمة</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* ================= Tank Battle — web edition =================
+   Core battle ported faithfully from the Godot Phase-1 project
+   (gravity 500, wind, destructible terrain, AI grid search),
+   expanded with garage/shop, economy, upgrades, 6 weapons,
+   5 worlds x 4 levels, bosses, achievements and daily reward. */
+const W = 1280, H = 720;
+const GRAVITY = 500, DT = 1 / 120, STEP = 4;
+const DIFF_ERR = { easy: 1.6, medium: 1.0, hard: 0.55 };
+
+const PLAYER_TANKS = [
+  { id: 'falcon',  name: 'Falcon',  ar: 'الصقر',   hp: 100, defense: 0.10, attack: 1.00, price: 0,    rarity: 'common',    rarityAr: 'عادية',    variant: 0, color: '#3f8efc', dark: '#1d4e8f', light: '#8fc2ff' },
+  { id: 'viper',   name: 'Viper',   ar: 'الأفعى',  hp: 112, defense: 0.12, attack: 1.08, price: 350,  rarity: 'common',    rarityAr: 'عادية',    variant: 1, color: '#37b06a', dark: '#1c5c38', light: '#8fe0b2' },
+  { id: 'rhino',   name: 'Rhino',   ar: 'الكركدن', hp: 155, defense: 0.20, attack: 0.96, price: 800,  rarity: 'advanced',  rarityAr: 'متقدمة',   variant: 2, color: '#8a8f98', dark: '#4c5058', light: '#c9ced6' },
+  { id: 'phantom', name: 'Phantom', ar: 'الشبح',   hp: 98,  defense: 0.08, attack: 1.28, price: 1400, rarity: 'rare',      rarityAr: 'نادرة',    variant: 3, color: '#5b4bc4', dark: '#2e2570', light: '#a89aff' },
+  { id: 'titan',   name: 'Titan',   ar: 'العملاق', hp: 195, defense: 0.25, attack: 1.12, price: 2400, rarity: 'rare',      rarityAr: 'نادرة',    variant: 4, color: '#c47b2d', dark: '#6e4212', light: '#f2bc7c' },
+  { id: 'phoenix', name: 'Phoenix', ar: 'العنقاء', hp: 145, defense: 0.16, attack: 1.42, price: 4200, rarity: 'legendary', rarityAr: 'أسطورية',  variant: 5, color: '#d63c5e', dark: '#701c30', light: '#ff9db4' }
+];
+const WEAPONS = [
+  { key: 'shell',   name: 'Shell',   ar: 'قذيفة عادية',   damage: 28, radius: 45, ammo: -1, price: 0,   color: '#ffd23f', desc: 'ذخيرة لا نهائية' },
+  { key: 'heavy',   name: 'Heavy',   ar: 'قذيفة ثقيلة',   damage: 42, radius: 60, ammo: 3,  price: 45,  color: '#ff6b35', desc: 'ضرر عالي' },
+  { key: 'blast',   name: 'Blast',   ar: 'انفجار واسع',   damage: 24, radius: 95, ammo: 2,  price: 55,  color: '#c77dff', desc: 'نصف قطر ضخم' },
+  { key: 'cluster', name: 'Cluster', ar: 'عنقودية ×3',    damage: 17, radius: 40, ammo: 2,  price: 70,  color: '#4dd8ff', desc: 'تتفرع 3 قذائف في الهوا' },
+  { key: 'fire',    name: 'Inferno', ar: 'حارقة',         damage: 20, radius: 55, ammo: 2,  price: 65,  color: '#ff4d2e', desc: 'تحرق العدو 3 أدوار' },
+  { key: 'rail',    name: 'Railgun', ar: 'خارقة دقيقة',   damage: 56, radius: 32, ammo: 1,  price: 110, color: '#e8f6ff', desc: 'ضرر مباشر هائل وسرعة عالية', speedMul: 1.3 }
+];
+const WORLDS = [
+  { name: 'الصحراء', emoji: '🏜', enemy: { name: 'Scorpion', ar: 'العقرب', hp: 115, defense: 0.15, attack: 0.90, variant: 1, color: '#e4572e', dark: '#8f2f12', light: '#ffa07c' },
+    sky: ['#2c5f8f', '#7fb2d9', '#f2cf9b', '#f7e0b2'], far: 'rgba(105,110,150,.55)', near: 'rgba(146,118,96,.75)',
+    ground: ['#c98d4e', '#a06a35', '#7c4f26', '#54331a'], rim: '#e8bc72', rough: 135, windMax: 60, deco: 'cactus', btn: '#b57a35' },
+  { name: 'الغابات', emoji: '🌲', enemy: { name: 'Wolf', ar: 'الذئب', hp: 125, defense: 0.13, attack: 0.98, variant: 3, color: '#4a7c59', dark: '#274434', light: '#93c7a5' },
+    sky: ['#1d4e5f', '#5f9e8f', '#bfe3c8', '#e6f2d8'], far: 'rgba(46,90,74,.6)', near: 'rgba(58,110,72,.8)',
+    ground: ['#6f9e4e', '#4e7a35', '#37591f', '#223a12'], rim: '#a8d878', rough: 150, windMax: 45, deco: 'pine', btn: '#3e7a45' },
+  { name: 'الأراضي الجليدية', emoji: '❄', enemy: { name: 'Bear', ar: 'الدب', hp: 145, defense: 0.18, attack: 1.0, variant: 2, color: '#7c93ad', dark: '#42556b', light: '#d6e6f5' },
+    sky: ['#33507a', '#8fb4d9', '#dcecf7', '#ffffff'], far: 'rgba(120,150,190,.6)', near: 'rgba(170,200,230,.85)',
+    ground: ['#eef6fc', '#cfe2f2', '#a9c6de', '#7d9fbd'], rim: '#ffffff', rough: 120, windMax: 72, deco: 'snowpine', btn: '#5b83ad' },
+  { name: 'البركان', emoji: '🌋', enemy: { name: 'Dragon', ar: 'التنين', hp: 150, defense: 0.16, attack: 1.1, variant: 5, color: '#a83226', dark: '#571a12', light: '#ff9a7c' },
+    sky: ['#2b1a2e', '#6e3049', '#c65a35', '#f09a4e'], far: 'rgba(70,40,60,.7)', near: 'rgba(90,48,40,.85)',
+    ground: ['#6e4a3a', '#4e3226', '#362016', '#1f120c'], rim: '#ff8c42', rough: 165, windMax: 55, deco: 'lava', btn: '#9e4028' },
+  { name: 'المدينة المدمرة', emoji: '🏚', enemy: { name: 'Golem', ar: 'الغولم', hp: 170, defense: 0.22, attack: 1.12, variant: 4, color: '#6e6257', dark: '#3d362f', light: '#b3a693' },
+    sky: ['#3a4257', '#7c879e', '#c2b49b', '#e0d3b5'], far: 'rgba(70,76,92,.65)', near: 'rgba(96,92,86,.85)',
+    ground: ['#9a8b74', '#77694f', '#554832', '#362c1e'], rim: '#d8c9a3', rough: 110, windMax: 40, deco: 'ruin', btn: '#6e6257' }
+];
+const LEVELS_PER_WORLD = 4, TOTAL_LEVELS = WORLDS.length * LEVELS_PER_WORLD;
+const isBoss = (lvl) => (lvl + 1) % LEVELS_PER_WORLD === 0;
+const UPGRADES = {
+  attack: { ar: 'قوة الهجوم', icon: '💥', max: 5, base: 150, desc: '+5% ضرر لكل مستوى' },
+  armor:  { ar: 'الدرع',      icon: '🛡', max: 5, base: 150, desc: '+2% دفاع لكل مستوى' },
+  hp:     { ar: 'الصحة',      icon: '❤', max: 5, base: 120, desc: '+12 صحة لكل مستوى' }
+};
+const ACHIEVEMENTS = [
+  { id: 'firstWin', ar: 'أول انتصار',        desc: 'اكسب أول معركة',            reward: 100, goal: 1,  stat: 'wins' },
+  { id: 'wins5',    ar: 'بطل المعارك',       desc: 'اكسب 5 معارك',              reward: 250, goal: 5,  stat: 'wins' },
+  { id: 'wins15',   ar: 'أسطورة المدفعية',   desc: 'اكسب 15 معركة',             reward: 600, goal: 15, stat: 'wins' },
+  { id: 'direct',   ar: 'إصابة مباشرة',      desc: 'اصب العدو إصابة مباشرة',    reward: 120, goal: 1,  stat: 'directHits' },
+  { id: 'boss',     ar: 'قاهر الزعماء',      desc: 'اهزم أي زعيم 👑',           reward: 300, goal: 1,  stat: 'bossKills' },
+  { id: 'buyTank',  ar: 'أسطول جديد',        desc: 'اشتري دبابة من الجراج',     reward: 150, goal: 1,  stat: 'tanksBought' },
+  { id: 'world2',   ar: 'فاتح العوالم',      desc: 'افتح العالم الثاني',        reward: 200, goal: 4,  stat: 'unlocked' }
+];
+
+/* ---------- save ---------- */
+const DEFAULT_SAVE = {
+  coins: 150, owned: ['falcon'], selected: 'falcon',
+  upgrades: { attack: 0, armor: 0, hp: 0 },
+  ammo: { heavy: 3, blast: 2, cluster: 2, fire: 2, rail: 1 },
+  unlocked: 0, completed: [], selectedLevel: 0,
+  wins: 0, losses: 0, directHits: 0, bossKills: 0, tanksBought: 0,
+  achievements: {}, daily: { last: '', streak: 0 },
+  difficulty: 'medium', muted: false, music: true, aimAssist: true
+};
+const save = (() => {
+  let s = JSON.parse(JSON.stringify(DEFAULT_SAVE));
+  try {
+    const raw = JSON.parse(localStorage.getItem('tankBattle2') || 'null');
+    if (raw) { Object.assign(s, raw); s.upgrades = { ...DEFAULT_SAVE.upgrades, ...raw.upgrades };
+      s.ammo = { ...DEFAULT_SAVE.ammo, ...raw.ammo }; s.daily = { ...DEFAULT_SAVE.daily, ...raw.daily }; }
+    else { // migrate wins/settings from phase-1 save if present
+      const old = JSON.parse(localStorage.getItem('tankBattle') || 'null');
+      if (old) { s.wins = old.wins || 0; s.losses = old.losses || 0;
+        if (old.difficulty) s.difficulty = old.difficulty; s.muted = !!old.muted; }
+    }
+  } catch (e) {}
+  return {
+    get: () => s,
+    set: (patch) => { Object.assign(s, patch); persist(); },
+    reset: () => { s = JSON.parse(JSON.stringify(DEFAULT_SAVE)); persist(); }
+  };
+  function persist() { try { localStorage.setItem('tankBattle2', JSON.stringify(s)); } catch (e) {} }
+})();
+
+/* ---------- economy / progression logic ---------- */
+const tankById = (id) => PLAYER_TANKS.find(t => t.id === id) || PLAYER_TANKS[0];
+function playerStats() {
+  const t = tankById(save.get().selected), u = save.get().upgrades;
+  return { base: t, hp: t.hp + u.hp * 12, attack: t.attack * (1 + u.attack * 0.05),
+           defense: Math.min(0.45, t.defense + u.armor * 0.02) };
+}
+function upgradeCost(kind) {
+  const lvl = save.get().upgrades[kind];
+  if (lvl >= UPGRADES[kind].max) return null;
+  return Math.round(UPGRADES[kind].base * Math.pow(lvl + 1, 1.6) / 10) * 10;
+}
+function buyTank(id) {
+  const s = save.get(), t = tankById(id);
+  if (s.owned.includes(id)) { save.set({ selected: id }); return { ok: true, msg: 'اخترت ' + t.name + ' ✅' }; }
+  if (s.coins < t.price) return { ok: false, msg: 'عملاتك مش كفاية! محتاج ' + t.price + ' 🪙 ومعاك ' + s.coins };
+  save.set({ coins: s.coins - t.price, owned: [...s.owned, id], selected: id, tanksBought: s.tanksBought + 1 });
+  checkAchievements();
+  return { ok: true, msg: 'مبروك! اشتريت ' + t.name + ' 🎉' };
+}
+function buyUpgrade(kind) {
+  const s = save.get(), cost = upgradeCost(kind);
+  if (cost === null) return { ok: false, msg: 'التطوير ده وصل لأقصى مستوى ⭐' };
+  if (s.coins < cost) return { ok: false, msg: 'عملاتك مش كفاية! التطوير بـ ' + cost + ' 🪙 ومعاك ' + s.coins };
+  const upgrades = { ...s.upgrades, [kind]: s.upgrades[kind] + 1 };
+  save.set({ coins: s.coins - cost, upgrades });
+  return { ok: true, msg: 'طوّرت ' + UPGRADES[kind].ar + ' لمستوى ' + upgrades[kind] + ' ⬆' };
+}
+function buyAmmo(key) {
+  const s = save.get(), w = WEAPONS.find(x => x.key === key);
+  if (!w || w.price === 0) return { ok: false, msg: 'السلاح ده ذخيرته لا نهائية ∞' };
+  if (s.coins < w.price) return { ok: false, msg: 'عملاتك مش كفاية! الذخيرة بـ ' + w.price + ' 🪙 ومعاك ' + s.coins };
+  save.set({ coins: s.coins - w.price, ammo: { ...s.ammo, [key]: (s.ammo[key] || 0) + 1 } });
+  return { ok: true, msg: '+1 ' + w.ar + ' 🧨' };
+}
+function dailyStatus(today) {
+  const d = save.get().daily;
+  if (d.last === today) return { available: false, streak: d.streak, reward: 0 };
+  const y = new Date(today + 'T12:00:00'); y.setDate(y.getDate() - 1);
+  const yStr = y.toISOString().slice(0, 10);
+  const streak = d.last === yStr ? d.streak + 1 : 1;
+  return { available: true, streak, reward: Math.min(200, 50 + (streak - 1) * 25) };
+}
+function claimDaily(today) {
+  const st = dailyStatus(today);
+  if (!st.available) return { ok: false, msg: 'خدت مكافأة النهاردة خلاص، تعالى بكره 🎁' };
+  const s = save.get();
+  save.set({ coins: s.coins + st.reward, daily: { last: today, streak: st.streak } });
+  return { ok: true, msg: '🎁 مكافأة يومية +' + st.reward + ' 🪙 (سلسلة ' + st.streak + ' يوم)' };
+}
+function checkAchievements() {
+  const s = save.get(); let gained = 0; const newly = [];
+  for (const a of ACHIEVEMENTS) {
+    if (!s.achievements[a.id] && (s[a.stat] || 0) >= a.goal) {
+      s.achievements[a.id] = true; gained += a.reward; newly.push(a);
+    }
+  }
+  if (gained) { save.set({ coins: s.coins + gained, achievements: s.achievements });
+    newly.forEach(a => toast('🏅 إنجاز: ' + a.ar + ' +' + a.reward + ' 🪙')); }
+  return newly;
+}
+
+/* ---------- terrain ---------- */
+const terrain = {
+  heights: new Float32Array(W / STEP + 1),
+  generate(seed, rough) {
+    let rnd = (seed >>> 0) || 1;
+    const rand = () => (rnd = (rnd * 1664525 + 1013904223) >>> 0) / 4294967296;
+    const ctrl = [], spacing = 170;
+    for (let x = 0; x <= W + spacing; x += spacing) ctrl.push(rand() * 2 - 1);
+    const noise = (x) => {
+      const f = x / spacing, i = Math.floor(f), t = f - i, u = t * t * (3 - 2 * t);
+      return ctrl[i] * (1 - u) + ctrl[Math.min(i + 1, ctrl.length - 1)] * u;
+    };
+    for (let i = 0; i < this.heights.length; i++) {
+      const x = i * STEP;
+      let h = 520 + noise(x) * rough + Math.sin(x * 0.011 + seed) * 18;
+      for (const tx of [160, 1120]) {
+        const d = Math.abs(x - tx);
+        if (d < 90) { const k = d / 90, pad = 520 + noise(tx) * rough; h = pad * (1 - k * k) + h * (k * k); }
+      }
+      this.heights[i] = Math.max(350, Math.min(665, h));
+    }
+  },
+  heightAt(x) {
+    const f = Math.max(0, Math.min(x / STEP, this.heights.length - 1));
+    const i = Math.floor(f);
+    return this.heights[i] + (this.heights[Math.min(i + 1, this.heights.length - 1)] - this.heights[i]) * (f - i);
+  },
+  isSolid(p) { return p.x >= 0 && p.x <= W && p.y >= this.heightAt(p.x); },
+  crater(c, r) {
+    for (let i = 0; i < this.heights.length; i++) {
+      const dx = i * STEP - c.x;
+      if (Math.abs(dx) < r) {
+        const half = Math.sqrt(r * r - dx * dx);
+        const removed = Math.max(0, c.y + half - Math.max(this.heights[i], c.y - half));
+        this.heights[i] = Math.min(this.heights[i] + removed, 705);
+      }
+    }
+  }
+};
+
+/* ---------- ballistics (shared by live shells and AI) ---------- */
+function velocity(angle, power, facing) {
+  const a = angle * Math.PI / 180;
+  return { x: Math.cos(a) * facing * power, y: -Math.sin(a) * power };
+}
+function muzzle(origin, angle, facing, scale) {
+  const sc = scale || 1, v = velocity(angle, 42 * sc, facing);
+  return { x: origin.x + v.x, y: origin.y - 22 * sc + v.y };
+}
+function stepShell(s, wind, tankCenters) {
+  s.vel.x += wind * DT; s.vel.y += GRAVITY * DT;
+  s.pos.x += s.vel.x * DT; s.pos.y += s.vel.y * DT;
+  s.time += DT;
+  if (s.time > 0.2) for (const t of tankCenters) {
+    const dx = s.pos.x - t.x, dy = s.pos.y - t.y, r = 24 * (t.scale || 1);
+    if (dx * dx + dy * dy < r * r) return true;
+  }
+  return terrain.isSolid(s.pos) || s.pos.x < -200 || s.pos.x > 1480 || s.time > 12;
+}
+function impact(origin, angle, power, facing, wind, tankCenters, scale) {
+  const s = { pos: muzzle(origin, angle, facing, scale), vel: velocity(angle, power, facing), time: 0 };
+  while (!stepShell(s, wind, tankCenters)) { /* simulate */ }
+  return s.pos;
+}
+
+/* ---------- tank ---------- */
+function makeTank(data, x, facing, opts) {
+  opts = opts || {};
+  return {
+    data, x, y: 0, facing, angle: 45,
+    hp: opts.hp != null ? opts.hp : data.hp, maxHp: opts.hp != null ? opts.hp : data.hp,
+    defense: opts.defense != null ? opts.defense : data.defense,
+    attack: opts.attack != null ? opts.attack : data.attack,
+    scale: opts.scale || 1, variant: data.variant || 0, burn: 0,
+    settle() { this.y = terrain.heightAt(this.x) - 12 * this.scale; },
+    center() { return { x: this.x, y: this.y - 8 * this.scale, scale: this.scale }; },
+    takeHit(weapon, point, attack) {
+      const c = this.center();
+      const d = Math.hypot(point.x - c.x, point.y - c.y);
+      let amount = 0;
+      if (d < 26 * this.scale) amount = weapon.damage * 1.25;
+      else if (d < weapon.radius + 20) amount = weapon.damage * (1 - (d - 20) / weapon.radius);
+      const dealt = Math.round(amount * attack * (1 - this.defense));
+      this.hp = Math.max(0, this.hp - dealt);
+      return { dealt, direct: d < 26 * this.scale && dealt > 0, dist: d };
+    }
+  };
+}
+
+/* ---------- AI: grid search vs real physics + shrinking error ---------- */
+const ai = {
+  error: 1.0,
+  aim(me, target, wind, scale) {
+    let best = { angle: 45, power: 600 }, bestD = Infinity;
+    for (let angle = 30; angle <= 75; angle += 5)
+      for (let power = 300; power <= 900; power += 20) {
+        const hit = impact(me, angle, power, -1, wind, [target], scale);
+        const d = Math.hypot(hit.x - target.x, hit.y - target.y);
+        if (d < bestD) { bestD = d; best = { angle, power }; }
+      }
+    best.angle += (Math.random() * 12 - 6) * this.error;
+    best.power += (Math.random() * 120 - 60) * this.error;
+    this.error = Math.max(0.22, this.error * 0.7);
+    return best;
+  }
+};
+
+/* ---------- audio (generated, no files) ---------- */
+const audio = {
+  ctx: null, musicTimer: null, chord: 0,
+  ensure() {
+    if (!this.ctx) { try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    this.updateMusic();
+  },
+  noise(dur, filterFreq, gain, type) {
+    if (!this.ctx || save.get().muted) return;
+    const t = this.ctx.currentTime, len = Math.floor(this.ctx.sampleRate * dur);
+    const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+    const ch = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const src = this.ctx.createBufferSource(); src.buffer = buf;
+    const f = this.ctx.createBiquadFilter(); f.type = type || 'lowpass'; f.frequency.value = filterFreq;
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    src.connect(f).connect(g).connect(this.ctx.destination); src.start();
+  },
+  tone(freqA, freqB, dur, gain, type) {
+    if (!this.ctx || save.get().muted) return;
+    const t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freqA, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, freqB), t + dur);
+    g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g).connect(this.ctx.destination); o.start(); o.stop(t + dur);
+  },
+  fire(key) {
+    if (key === 'rail') { this.tone(1400, 200, 0.4, 0.4, 'sawtooth'); this.noise(0.25, 2400, 0.3, 'highpass'); }
+    else if (key === 'cluster') { this.noise(0.3, 1100, 0.45); this.tone(200, 60, 0.3, 0.45); }
+    else { this.noise(0.35, 900, 0.5); this.tone(160, 45, 0.35, 0.5); }
+  },
+  split() { this.noise(0.18, 1800, 0.3, 'bandpass'); },
+  explosion(big) { this.noise(big ? 1.1 : 0.8, 420, 0.9); this.tone(90, 28, 0.9, 0.8); },
+  hit() { this.tone(620, 180, 0.25, 0.35, 'square'); },
+  coin() { this.tone(990, 1320, 0.16, 0.22, 'triangle'); },
+  click() { this.tone(700, 500, 0.07, 0.15, 'triangle'); },
+  updateMusic() {
+    const want = this.ctx && save.get().music && !save.get().muted;
+    if (want && !this.musicTimer) {
+      const chords = [[110, 165, 220], [98, 147, 196], [87, 131, 175], [98, 165, 247]];
+      const playChord = () => {
+        if (!this.ctx || save.get().muted || !save.get().music) return;
+        chords[this.chord++ % chords.length].forEach(f => this.tone(f, f, 2.6, 0.045, 'triangle'));
+      };
+      playChord(); this.musicTimer = setInterval(playChord, 2600);
+    } else if (!want && this.musicTimer) { clearInterval(this.musicTimer); this.musicTimer = null; }
+  }
+};
+
+/* ---------- game state ---------- */
+const canvas = document.getElementById('game'), ctx = canvas.getContext('2d');
+const $ = (id) => document.getElementById(id);
+let view = { scale: 1, ox: 0, oy: 0, cw: 0, ch: 0, dpr: 1 };
+let state = 'menu';            // menu | battle | ended
+let paused = false;
+let player, enemy, wind = 0, power = 500, weapon = 0;
+let shells = [], lastShooter = null, busy = false, resolving = false;
+let cam = { x: 640, y: 360, zoom: 1 }, shake = 0;
+let particles = [], floaters = [], clouds = [], windStreaks = [];
+let level = 0, world = WORLDS[0], seed = 707, enemyShots = 0;
+let battleDamage = 0, battleDirect = false;
+/* game-time scheduler so pause really pauses */
+let gameTime = 0, timers = [];
+const later = (ms, fn) => timers.push({ at: gameTime + ms / 1000, fn });
+const clearTimers = () => { timers = []; };
+
+let toastTimer = null;
+function toast(msg, warn) {
+  const el = $('toast');
+  el.textContent = msg; el.className = 'show' + (warn ? ' warn' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.className = ''; }, 2700);
+}
+
+function resize() {
+  view.dpr = Math.min(window.devicePixelRatio || 1, 2);
+  view.cw = window.innerWidth; view.ch = window.innerHeight;
+  canvas.width = view.cw * view.dpr; canvas.height = view.ch * view.dpr;
+  view.scale = Math.min(view.cw / W, view.ch / H);
+  view.ox = (view.cw - W * view.scale) / 2;
+  view.oy = (view.ch - H * view.scale) / 2;
+  $('rotateHint').classList.toggle('show', state === 'battle' && view.ch > view.cw);
+}
+window.addEventListener('resize', resize);
+window.addEventListener('orientationchange', () => setTimeout(resize, 60));
+
+function newWind() {
+  wind = Math.floor(Math.random() * (world.windMax * 2 + 1)) - world.windMax;
+  refresh();
+}
+function enemyForLevel(lvl) {
+  const w = WORLDS[Math.floor(lvl / LEVELS_PER_WORLD)], base = w.enemy, boss = isBoss(lvl);
+  const hp = Math.round(base.hp * (1 + lvl * 0.035) * (boss ? 1.35 : 1));
+  return { world: w, boss, data: { ...base, name: (boss ? '👑 ' : '') + base.name },
+    hp, attack: base.attack + lvl * 0.012, defense: Math.min(0.4, base.defense + lvl * 0.004),
+    scale: boss ? 1.38 : 1 };
+}
+
+function startBattle(lvl) {
+  clearTimers(); paused = false;
+  level = Math.max(0, Math.min(TOTAL_LEVELS - 1, lvl));
+  const e = enemyForLevel(level); world = e.world;
+  seed = 1000 + level * 7919;
+  terrain.generate(seed, world.rough);
+  const ps = playerStats();
+  player = makeTank(ps.base, 160, 1, { hp: ps.hp, attack: ps.attack, defense: ps.defense });
+  player.settle();
+  enemy = makeTank(e.data, 1120, -1, { hp: e.hp, attack: e.attack, defense: e.defense, scale: e.scale });
+  enemy.settle();
+  weapon = 0; power = 500; shells = []; busy = false; resolving = false; shake = 0;
+  particles = []; floaters = []; enemyShots = 0; battleDamage = 0; battleDirect = false;
+  cam = { x: 640, y: 360, zoom: 1 };
+  const diffErr = DIFF_ERR[save.get().difficulty] || 1.0;
+  ai.error = diffErr * Math.max(0.45, 1 - level * 0.028) * (e.boss ? 0.8 : 1);
+  clouds = Array.from({ length: 7 }, () => ({ x: Math.random() * 1400, y: 40 + Math.random() * 150, s: 0.6 + Math.random() * 0.9, v: 4 + Math.random() * 7 }));
+  windStreaks = Array.from({ length: 26 }, () => ({ x: Math.random() * W, y: 60 + Math.random() * 420, l: 18 + Math.random() * 30 }));
+  $('angleSlider').value = 45; $('powerSlider').value = 500;
+  $('pName').textContent = ps.base.name + ' — إنت';
+  $('eName').textContent = e.data.name + ' — العدو';
+  save.set({ selectedLevel: level });
+  state = 'battle';
+  document.querySelectorAll('.overlay').forEach(o => o.classList.remove('on'));
+  $('hud').classList.add('on'); $('controls').classList.add('on');
+  resize(); newWind();
+  setTurn((e.boss ? '👑 مرحلة زعيم! ' : '') + 'المرحلة ' + (level + 1) + ' — ' + world.emoji + ' ' + world.name + ' — دورك يا بطل 🔥');
+  refresh();
+}
+
+function showScreen(id) {
+  clearTimers(); state = 'menu'; shells = []; busy = false; paused = false;
+  $('hud').classList.remove('on'); $('controls').classList.remove('on');
+  $('rotateHint').classList.remove('show');
+  document.querySelectorAll('.overlay').forEach(o => o.classList.toggle('on', o.id === id));
+  if (id === 'menu') renderMenu();
+  if (id === 'garage') renderGarage();
+  if (id === 'levels') renderLevels();
+  if (id === 'achievements') renderAchievements();
+  if (id === 'settings') renderSettings();
+  resize();
+}
+function setTurn(msg) { $('turnMsg').textContent = msg; }
+
+function ammoOf(w) { return w.ammo < 0 ? -1 : (save.get().ammo[w.key] || 0); }
+function refresh() {
+  if (!player) return;
+  $('phpTxt').textContent = Math.round(player.hp);
+  $('ehpTxt').textContent = Math.round(enemy.hp);
+  $('phpFill').style.width = Math.max(0, player.hp / player.maxHp * 100) + '%';
+  $('ehpFill').style.width = Math.max(0, enemy.hp / enemy.maxHp * 100) + '%';
+  $('windVal').textContent = (wind === 0 ? '— ' : wind > 0 ? '➡ ' : '⬅ ') + Math.abs(wind);
+  $('angleVal').textContent = Math.round(player.angle) + '°';
+  $('powerVal').textContent = Math.round(power);
+  const w = WEAPONS[weapon], left = ammoOf(w);
+  $('weaponBtn').innerHTML = w.name + ' ' + (left < 0 ? '∞' : '×' + left) + '<small>' + w.ar + ' — بدّل</small>';
+  const lock = busy || paused || state !== 'battle';
+  $('fireBtn').disabled = lock; $('weaponBtn').disabled = lock;
+  $('angleSlider').disabled = lock; $('powerSlider').disabled = lock;
+}
+
+/* ---------- battle flow ---------- */
+function launch(tank, p, w) {
+  busy = true; resolving = false; lastShooter = tank;
+  const speed = p * (w.speedMul || 1);
+  shells.push({ pos: muzzle(tank, tank.angle, tank.facing, tank.scale),
+    vel: velocity(tank.angle, speed, tank.facing), time: 0, trail: [], weapon: w, shooter: tank, split: false });
+  const m = shells[shells.length - 1].pos, dir = velocity(tank.angle, 1, tank.facing);
+  for (let i = 0; i < 16; i++) particles.push({
+    x: m.x, y: m.y, vx: dir.x * (120 + Math.random() * 220) + (Math.random() - .5) * 90,
+    vy: dir.y * (120 + Math.random() * 220) + (Math.random() - .5) * 90,
+    life: 0, ttl: 0.25 + Math.random() * 0.4, r: 3 + Math.random() * 7,
+    col: i < 8 ? '255,190,70' : '200,200,205', smoke: i >= 8 });
+  shake = Math.max(shake, 3);
+  audio.fire(w.key);
+  refresh();
+}
+function fire() {
+  if (busy || paused || state !== 'battle') return;
+  audio.ensure();
+  const w = WEAPONS[weapon];
+  if (w.ammo >= 0) {
+    const s = save.get();
+    if ((s.ammo[w.key] || 0) <= 0) { weapon = 0; refresh(); return; }
+    save.set({ ammo: { ...s.ammo, [w.key]: s.ammo[w.key] - 1 } });
+  }
+  setTurn('القذيفة طايرة… 💨');
+  launch(player, power, w);
+  if (ammoOf(w) === 0) weapon = 0;
+  refresh();
+}
+function explode(p, w, shooterTank) {
+  shake = Math.max(shake, 6 + w.radius * 0.09);
+  audio.explosion(w.radius > 60);
+  const n = Math.round(w.radius * 1.1);
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, sp = 40 + Math.random() * w.radius * 4.2;
+    particles.push({ x: p.x, y: p.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 90,
+      life: 0, ttl: 0.4 + Math.random() * 0.8, r: 3 + Math.random() * 9,
+      col: ['255,214,90', '255,140,50', '230,70,30'][i % 3], smoke: false });
+  }
+  for (let i = 0; i < 22; i++) particles.push({
+    x: p.x + (Math.random() - .5) * w.radius, y: p.y - Math.random() * 18,
+    vx: (Math.random() - .5) * 60 + wind * 0.6, vy: -35 - Math.random() * 70,
+    life: 0, ttl: 1.2 + Math.random() * 1.4, r: 9 + Math.random() * 16, col: '90,85,90', smoke: true });
+  for (let i = 0; i < 26; i++) {
+    const a = -Math.PI / 2 + (Math.random() - .5) * 1.9, sp = 130 + Math.random() * 330;
+    particles.push({ x: p.x, y: p.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+      life: 0, ttl: 0.7 + Math.random() * 0.9, r: 2 + Math.random() * 4, col: '122,82,48', smoke: false, grav: 620 });
+  }
+  let anyHit = false;
+  for (const t of [player, enemy]) {
+    const res = t.takeHit(w, p, shooterTank.attack);
+    if (res.dealt > 0) {
+      anyHit = true;
+      floaters.push({ x: t.x, y: t.y - 66 * t.scale, txt: '-' + res.dealt, life: 0,
+        col: t === enemy ? '#ffd23f' : '#ff8a7a' });
+      if (shooterTank === player && t === enemy) {
+        battleDamage += res.dealt;
+        if (res.direct) battleDirect = true;
+      }
+      if (w.key === 'fire' && t !== shooterTank) t.burn = 3;
+    }
+  }
+  if (anyHit) later(120, () => audio.hit());
+  terrain.crater(p, w.radius);
+  player.settle(); enemy.settle();
+  refresh();
+}
+function resolveTurn() {
+  if (state !== 'battle') return;
+  // burning damage-over-time ticks once per round
+  for (const t of [player, enemy]) {
+    if (t.burn > 0 && t.hp > 0) {
+      t.burn--; t.hp = Math.max(0, t.hp - 6);
+      floaters.push({ x: t.x, y: t.y - 66 * t.scale, txt: '🔥-6', life: 0, col: '#ff8c42' });
+      if (t === enemy) battleDamage += 6;
+      for (let i = 0; i < 12; i++) particles.push({
+        x: t.x + (Math.random() - .5) * 46 * t.scale, y: t.y - 12,
+        vx: (Math.random() - .5) * 40, vy: -60 - Math.random() * 70,
+        life: 0, ttl: 0.6 + Math.random() * 0.6, r: 4 + Math.random() * 7,
+        col: i % 2 ? '255,140,50' : '230,70,30', smoke: false });
+    }
+  }
+  refresh();
+  if (player.hp <= 0 || enemy.hp <= 0) return finish(player.hp > 0);
+  newWind();
+  if (lastShooter === player) {
+    setTurn('دور العدو… خليك مستعد 🦂');
+    const shot = ai.aim(enemy, player.center(), wind, enemy.scale);
+    const from = enemy.angle, t0 = gameTime;
+    const anim = () => {
+      if (state !== 'battle' || paused) { if (state === 'battle') later(60, anim); return; }
+      const k = Math.min(1, (gameTime - t0) / 0.65);
+      enemy.angle = from + (shot.angle - from) * k;
+      if (k < 1) later(16, anim);
+    };
+    anim();
+    later(780, () => {
+      if (state !== 'battle') return;
+      enemyShots++;
+      const w = (isBoss(level) && enemyShots % 2 === 0) ? WEAPONS[1] : WEAPONS[0];
+      launch(enemy, shot.power, w);
+    });
+  } else {
+    busy = false; resolving = false;
+    setTurn('دورك! الرياح اتغيرت، راجع تصويبك 🎯');
+    refresh();
+  }
+}
+function finish(won) {
+  state = 'ended'; busy = true;
+  const s = save.get(), boss = isBoss(level);
+  const lines = []; let earned = 0;
+  if (won) {
+    const base = 100 + level * 15; earned += base; lines.push(['مكافأة الفوز بالمرحلة ' + (level + 1), base]);
+    if (battleDamage > 0) { earned += battleDamage; lines.push(['ضرر عملته في العدو', battleDamage]); }
+    if (boss) { earned += 250; lines.push(['👑 مكافأة هزيمة الزعيم', 250]); }
+    if (!s.completed.includes(level)) { earned += 50; lines.push(['أول مرة تخلّص المرحلة دي', 50]); }
+  } else if (battleDamage > 0) {
+    const consolation = Math.round(battleDamage / 2);
+    earned += consolation; lines.push(['تعويض عن الضرر اللي عملته', consolation]);
+  }
+  const completed = won && !s.completed.includes(level) ? [...s.completed, level] : s.completed;
+  const unlocked = won ? Math.min(TOTAL_LEVELS - 1, Math.max(s.unlocked, level + 1)) : s.unlocked;
+  save.set({ coins: s.coins + earned, completed, unlocked,
+    wins: s.wins + (won ? 1 : 0), losses: s.losses + (won ? 0 : 1),
+    directHits: s.directHits + (battleDirect ? 1 : 0),
+    bossKills: s.bossKills + (won && boss ? 1 : 0) });
+  checkAchievements();
+  $('endTitle').textContent = won ? 'VICTORY! 🏆' : 'DEFEAT 💀';
+  $('endSub').textContent = won
+    ? (level === TOTAL_LEVELS - 1 ? 'خلّصت كل المراحل والعوالم يا أسطورة! 👑' :
+       'دمّرت ' + enemy.data.name + ' وفاضل عندك ' + Math.round(player.hp) + ' صحة.')
+    : enemy.data.name + ' كسب المرة دي… طوّر دبابتك من الجراج وجرّب تاني.';
+  $('breakdown').innerHTML =
+    lines.map(l => '<div>' + l[0] + ': <b>+' + l[1] + ' 🪙</b></div>').join('') +
+    '<div class="tot">الإجمالي: +' + earned + ' 🪙 — رصيدك ' + save.get().coins + ' 🪙</div>';
+  $('nextBtn').style.display = won && level < TOTAL_LEVELS - 1 ? '' : 'none';
+  if (earned > 0) later(500, () => audio.coin());
+  refresh();
+  later(700, () => {
+    if (state !== 'ended') return;
+    $('endScreen').classList.add('on'); $('controls').classList.remove('on');
+  });
+}
+
+/* ---------- screens rendering ---------- */
+function coinsText() { return '🪙 ' + save.get().coins + ' عملة'; }
+function renderMenu() {
+  const s = save.get();
+  $('coinsBar').textContent = coinsText();
+  $('playBtn').textContent = '▶ العب — مرحلة ' + (s.selectedLevel + 1) +
+    ' ' + WORLDS[Math.floor(s.selectedLevel / LEVELS_PER_WORLD)].emoji;
+  const d = dailyStatus(new Date().toISOString().slice(0, 10));
+  $('dailyBtn').textContent = d.available ? '🎁 المكافأة اليومية +' + d.reward + ' 🪙' : '🎁 خدت مكافأة النهاردة ✓';
+  $('record').textContent = '🏆 فوز: ' + s.wins + '   💀 هزيمة: ' + s.losses +
+    '   🗺 مراحل مفتوحة: ' + (s.unlocked + 1) + '/' + TOTAL_LEVELS;
+  $('muteBtn').textContent = s.muted ? '🔇' : '🔊';
+}
+function statRow(label, val, max) {
+  return '<div>' + label + ': <b>' + val + '</b></div><div class="statbar"><div style="width:' +
+    Math.min(100, val / max * 100) + '%"></div></div>';
+}
+function renderGarage() {
+  const s = save.get();
+  $('coinsBar2').textContent = coinsText() + ' — دبابتك الحالية: ' + tankById(s.selected).name;
+  $('tankCards').innerHTML = PLAYER_TANKS.map(t => {
+    const owned = s.owned.includes(t.id), sel = s.selected === t.id;
+    const btn = sel ? '<button class="cardbtn current" disabled>⭐ دبابتك الحالية</button>'
+      : owned ? '<button class="cardbtn use" data-tank="' + t.id + '">استخدمها</button>'
+      : '<button class="cardbtn" data-tank="' + t.id + '">اشتري بـ ' + t.price + ' 🪙</button>';
+    return '<div class="card' + (sel ? ' selected' : '') + '">' +
+      '<canvas width="300" height="120" data-preview="' + t.id + '"></canvas>' +
+      '<div class="tname">' + t.name + ' — ' + t.ar + '</div>' +
+      '<span class="rarity r-' + t.rarity + '">' + t.rarityAr + '</span>' +
+      '<div class="stats">' +
+      statRow('❤ الصحة', t.hp, 220) +
+      statRow('💥 الهجوم', Math.round(t.attack * 100), 160) +
+      statRow('🛡 الدفاع', Math.round(t.defense * 100) + '%', 30) +
+      '</div>' + btn + '</div>';
+  }).join('');
+  document.querySelectorAll('[data-preview]').forEach(cv => {
+    const t = tankById(cv.dataset.preview), g = cv.getContext('2d');
+    drawTankShape(g, { data: t, variant: t.variant, angle: 32, facing: 1 }, 150, 96, 1.55);
+  });
+  document.querySelectorAll('[data-tank]').forEach(b => b.addEventListener('click', () => {
+    audio.ensure();
+    const r = buyTank(b.dataset.tank);
+    toast(r.msg, !r.ok); if (r.ok) audio.coin();
+    renderGarage();
+  }));
+  $('upgradeGrid').innerHTML = Object.keys(UPGRADES).map(kind => {
+    const u = UPGRADES[kind], lvl = s.upgrades[kind], cost = upgradeCost(kind);
+    const pips = '●'.repeat(lvl) + '○'.repeat(u.max - lvl);
+    return '<div class="upcard"><div style="font-weight:900;font-size:18px">' + u.icon + ' ' + u.ar + '</div>' +
+      '<div class="pips">' + pips + '</div><div style="font-weight:700;opacity:.9">' + u.desc + '</div>' +
+      (cost === null ? '<button class="cardbtn current" disabled>⭐ أقصى مستوى</button>'
+        : '<button class="cardbtn" data-upgrade="' + kind + '">طوّر بـ ' + cost + ' 🪙</button>') + '</div>';
+  }).join('');
+  document.querySelectorAll('[data-upgrade]').forEach(b => b.addEventListener('click', () => {
+    audio.ensure();
+    const r = buyUpgrade(b.dataset.upgrade);
+    toast(r.msg, !r.ok); if (r.ok) audio.coin();
+    renderGarage();
+  }));
+  $('ammoPanel').innerHTML = WEAPONS.filter(w => w.price > 0).map(w =>
+    '<div class="ammorow"><div><b style="color:' + w.color + '">' + w.name + '</b> — ' + w.ar +
+    ' <span style="opacity:.85">(' + w.desc + ')</span><br>عندك: <b>' + (s.ammo[w.key] || 0) + '</b> ذخيرة</div>' +
+    '<button class="buyammo" data-ammo="' + w.key + '">+1 بـ ' + w.price + ' 🪙</button></div>').join('');
+  document.querySelectorAll('[data-ammo]').forEach(b => b.addEventListener('click', () => {
+    audio.ensure();
+    const r = buyAmmo(b.dataset.ammo);
+    toast(r.msg, !r.ok); if (r.ok) audio.coin();
+    renderGarage();
+  }));
+}
+function renderLevels() {
+  const s = save.get();
+  $('levelBlocks').innerHTML = WORLDS.map((w, wi) => {
+    const btns = [];
+    for (let i = 0; i < LEVELS_PER_WORLD; i++) {
+      const lvl = wi * LEVELS_PER_WORLD + i;
+      const locked = lvl > s.unlocked, done = s.completed.includes(lvl), boss = isBoss(lvl);
+      btns.push('<button class="lvlbtn' + (locked ? ' locked' : '') + (done ? ' done' : '') + (boss ? ' boss' : '') +
+        '" style="background:linear-gradient(180deg,' + w.btn + ',rgba(10,20,38,.85))" data-level="' + lvl + '"' +
+        (locked ? ' disabled' : '') + '>' + (locked ? '🔒' : (boss ? '👑 ' : '') + (lvl + 1)) +
+        '<small>' + (locked ? 'مقفلة' : done ? '✓ خلّصتها' : boss ? 'زعيم' : w.enemy.ar) + '</small></button>');
+    }
+    return '<div class="worldblock"><h3>' + w.emoji + ' عالم ' + w.name + ' — العدو: ' + w.enemy.name + '</h3>' +
+      '<div class="lvlgrid">' + btns.join('') + '</div></div>';
+  }).join('');
+  document.querySelectorAll('[data-level]').forEach(b => b.addEventListener('click', () => {
+    audio.ensure(); audio.click(); startBattle(+b.dataset.level);
+  }));
+}
+function renderAchievements() {
+  const s = save.get();
+  $('achPanel').innerHTML = ACHIEVEMENTS.map(a => {
+    const done = !!s.achievements[a.id], prog = Math.min(a.goal, s[a.stat] || 0);
+    return '<div class="achrow"><div><b>' + (done ? '🏅 ' : '🔒 ') + a.ar + '</b><br>' +
+      '<span style="opacity:.88">' + a.desc + ' — المكافأة ' + a.reward + ' 🪙</span></div>' +
+      (done ? '<span class="done">✓ تم</span>' : '<span class="prog">' + prog + '/' + a.goal + '</span>') + '</div>';
+  }).join('');
+}
+function renderSettings() {
+  const s = save.get();
+  document.querySelectorAll('#diffSeg button').forEach(b =>
+    b.classList.toggle('sel', b.dataset.diff === s.difficulty));
+  const setT = (id, on) => { const el = $(id); el.textContent = on ? 'شغال ✓' : 'مقفل'; el.classList.toggle('on', on); };
+  setT('soundToggle', !s.muted); setT('musicToggle', s.music); setT('aimToggle', s.aimAssist);
+}
+
+/* ---------- drawing ---------- */
+function ridge(baseY, amp, color, par, seedOff) {
+  ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(-60, H);
+  for (let x = -60; x <= W + 60; x += 40) {
+    const wx = x + cam.x * par + seedOff;
+    const y = baseY - Math.abs(Math.sin(wx * 0.0045) * amp + Math.sin(wx * 0.013 + 2) * amp * 0.4);
+    ctx.lineTo(x, y);
+  }
+  ctx.lineTo(W + 60, H); ctx.closePath(); ctx.fill();
+}
+function drawBackground(t) {
+  const sky = ctx.createLinearGradient(0, 0, 0, H);
+  world.sky.forEach((c, i) => sky.addColorStop(i / (world.sky.length - 1), c));
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+  const sx = 1050 - (cam.x - 640) * 0.05, sy = 118;
+  const glow = ctx.createRadialGradient(sx, sy, 8, sx, sy, 150);
+  glow.addColorStop(0, 'rgba(255,240,190,.95)'); glow.addColorStop(0.25, 'rgba(255,214,120,.5)'); glow.addColorStop(1, 'rgba(255,214,120,0)');
+  ctx.fillStyle = glow; ctx.fillRect(sx - 160, sy - 160, 320, 320);
+  ctx.fillStyle = '#fff3c4'; ctx.beginPath(); ctx.arc(sx, sy, 34, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.85)';
+  for (const c of clouds) {
+    const cx = ((c.x + t * c.v - (cam.x - 640) * 0.12) % 1500 + 1500) % 1500 - 110;
+    ctx.beginPath();
+    ctx.ellipse(cx, c.y, 52 * c.s, 17 * c.s, 0, 0, 7);
+    ctx.ellipse(cx - 34 * c.s, c.y + 6 * c.s, 34 * c.s, 13 * c.s, 0, 0, 7);
+    ctx.ellipse(cx + 36 * c.s, c.y + 5 * c.s, 38 * c.s, 14 * c.s, 0, 0, 7);
+    ctx.fill();
+  }
+  if (world.deco === 'ruin') {  // ruined skyline
+    ctx.fillStyle = world.far;
+    for (let i = 0; i < 9; i++) {
+      const bx = i * 160 - ((cam.x - 640) * 0.1 % 160), bh = 150 + ((i * 97) % 190);
+      ctx.fillRect(bx, 600 - bh, 96, bh);
+      ctx.fillStyle = 'rgba(255,230,160,.35)';
+      for (let wy = 0; wy < 5; wy++) for (let wx = 0; wx < 3; wx++)
+        if ((i + wy + wx) % 3 === 0) ctx.fillRect(bx + 12 + wx * 28, 600 - bh + 18 + wy * 34, 14, 18);
+      ctx.fillStyle = world.far;
+    }
+  } else if (world.deco === 'lava') {  // volcano cone
+    const vx = 640 - (cam.x - 640) * 0.08;
+    ctx.fillStyle = 'rgba(60,34,44,.85)';
+    ctx.beginPath(); ctx.moveTo(vx - 330, 620); ctx.lineTo(vx - 60, 300); ctx.lineTo(vx + 60, 300); ctx.lineTo(vx + 330, 620);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#ff6b2e'; ctx.beginPath(); ctx.ellipse(vx, 302, 58, 13, 0, 0, 7); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,110,46,.9)'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(vx - 18, 308); ctx.quadraticCurveTo(vx - 46, 430, vx - 96, 560); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(vx + 26, 308); ctx.quadraticCurveTo(vx + 60, 420, vx + 118, 545); ctx.stroke();
+  } else {
+    ridge(560, 190, world.far, 0.10, 300);
+  }
+  ridge(615, 115, world.near, 0.22, 900);
+}
+function drawDeco(x, y, kind, s) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  if (kind === 'cactus') {
+    ctx.fillStyle = '#3e7a45';
+    ctx.beginPath(); ctx.roundRect(-5, -46, 10, 46, 5); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(-18, -34, 8, 20, 4); ctx.fill(); ctx.fillRect(-18, -20, 14, 7);
+    ctx.beginPath(); ctx.roundRect(11, -40, 8, 24, 4); ctx.fill(); ctx.fillRect(4, -24, 14, 7);
+  } else if (kind === 'pine' || kind === 'snowpine') {
+    ctx.fillStyle = '#5a4028'; ctx.fillRect(-4, -14, 8, 14);
+    ctx.fillStyle = kind === 'pine' ? '#2e5c38' : '#3a6b5c';
+    for (let i = 0; i < 3; i++) {
+      const wdt = 34 - i * 8, yy = -12 - i * 20;
+      ctx.beginPath(); ctx.moveTo(-wdt / 2, yy); ctx.lineTo(wdt / 2, yy); ctx.lineTo(0, yy - 30); ctx.closePath(); ctx.fill();
+    }
+    if (kind === 'snowpine') { ctx.fillStyle = 'rgba(255,255,255,.9)';
+      ctx.beginPath(); ctx.moveTo(-9, -78); ctx.lineTo(9, -78); ctx.lineTo(0, -92); ctx.closePath(); ctx.fill(); }
+  } else if (kind === 'lava') {
+    ctx.fillStyle = '#3a2a24';
+    ctx.beginPath(); ctx.moveTo(-22, 0); ctx.lineTo(-8, -26); ctx.lineTo(10, -18); ctx.lineTo(24, 0); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#ff8c42'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(-8, -24); ctx.lineTo(-2, -8); ctx.lineTo(6, -14); ctx.stroke();
+  } else if (kind === 'ruin') {
+    ctx.fillStyle = 'rgba(70,62,52,.95)';
+    ctx.fillRect(-16, -44, 32, 44);
+    ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(-9, -36, 8, 11); ctx.fillRect(3, -22, 8, 11);
+    ctx.fillStyle = 'rgba(70,62,52,.95)';
+    ctx.beginPath(); ctx.moveTo(-16, -44); ctx.lineTo(2, -56); ctx.lineTo(16, -44); ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+}
+function drawTerrain() {
+  const grad = ctx.createLinearGradient(0, 340, 0, H);
+  world.ground.forEach((c, i) => grad.addColorStop([0, 0.25, 0.65, 1][i], c));
+  ctx.beginPath(); ctx.moveTo(0, H);
+  for (let i = 0; i < terrain.heights.length; i++) ctx.lineTo(i * STEP, terrain.heights[i]);
+  ctx.lineTo(W, H); ctx.closePath(); ctx.fillStyle = grad; ctx.fill();
+  ctx.save(); ctx.clip();
+  ctx.strokeStyle = 'rgba(0,0,0,.14)'; ctx.lineWidth = 7;
+  for (let k = 0; k < 5; k++) {
+    ctx.beginPath();
+    for (let i = 0; i < terrain.heights.length; i += 4) {
+      const y = terrain.heights[i] + 42 + k * 46 + Math.sin(i * 0.35 + k * 2) * 5;
+      i === 0 ? ctx.moveTo(0, y) : ctx.lineTo(i * STEP, y);
+    }
+    ctx.stroke();
+  }
+  ctx.fillStyle = 'rgba(0,0,0,.28)';
+  for (let i = 0; i < 130; i++) {
+    const px = (i * 173 + seed % 97) % W, py = terrain.heightAt(px) + 14 + (i * 57) % 130;
+    if (py < H - 4) { ctx.beginPath(); ctx.arc(px, py, 1.6 + (i % 3), 0, 7); ctx.fill(); }
+  }
+  ctx.restore();
+  ctx.beginPath();
+  for (let i = 0; i < terrain.heights.length; i++) {
+    const x = i * STEP, y = terrain.heights[i];
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  }
+  ctx.strokeStyle = world.rim; ctx.lineWidth = 9; ctx.lineJoin = 'round'; ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 3; ctx.stroke();
+  // decorations on the surface, away from the tanks
+  for (let i = 0; i < 9; i++) {
+    const x = 70 + ((i * 149 + seed % 61) % 1140);
+    if (Math.abs(x - 160) < 85 || Math.abs(x - 1120) < 85) continue;
+    drawDeco(x, terrain.heightAt(x) + 4, world.deco, 0.75 + (i % 3) * 0.22);
+  }
+}
+function drawTankShape(g, tank, x, y, scale) {
+  const d = tank.data, v = tank.variant || 0;
+  const hullW = [64, 72, 70, 66, 78, 68][v], hullH = [17, 13, 20, 15, 22, 17][v];
+  const barrelL = [34, 46, 30, 40, 34, 38][v];
+  g.save(); g.translate(x, y); g.scale(scale * tank.facing, scale);
+  g.fillStyle = 'rgba(0,0,0,.30)';
+  g.beginPath(); g.ellipse(0, 13, hullW * 0.62, 7, 0, 0, 7); g.fill();
+  g.fillStyle = '#26262b';
+  g.beginPath(); g.roundRect(-hullW / 2 - 2, -2, hullW + 4, 16, 8); g.fill();
+  g.fillStyle = '#3c3c44';
+  g.beginPath(); g.roundRect(-hullW / 2 - 2, -2, hullW + 4, 6, 3); g.fill();
+  for (let i = 0; i < 5; i++) {
+    const wx = -hullW / 2 + 10 + i * (hullW - 20) / 4;
+    g.fillStyle = '#17171b'; g.beginPath(); g.arc(wx, 6, 6.4, 0, 7); g.fill();
+    g.fillStyle = d.dark; g.beginPath(); g.arc(wx, 6, 3, 0, 7); g.fill();
+  }
+  const hull = g.createLinearGradient(0, -hullH - 3, 0, 2);
+  hull.addColorStop(0, d.light); hull.addColorStop(0.45, d.color); hull.addColorStop(1, d.dark);
+  g.fillStyle = hull; g.beginPath();
+  g.moveTo(-hullW / 2, 0); g.lineTo(-hullW / 2 + 8, -hullH);
+  g.lineTo(hullW / 2 - 16, -hullH - 2); g.lineTo(hullW / 2 - 2, -6); g.lineTo(hullW / 2, 0);
+  g.closePath(); g.fill();
+  g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 1.6; g.stroke();
+  if (v === 2 || v === 4) {  // armor plates
+    g.fillStyle = 'rgba(0,0,0,.22)';
+    for (let i = 0; i < 3; i++) g.fillRect(-hullW / 2 + 8 + i * 18, -hullH + 3, 13, hullH - 6);
+  }
+  if (v === 5) {  // phoenix wing fins
+    g.fillStyle = d.dark; g.beginPath();
+    g.moveTo(-hullW / 2 + 2, -8); g.quadraticCurveTo(-hullW / 2 - 16, -30, -hullW / 2 - 4, -38);
+    g.quadraticCurveTo(-hullW / 2 + 8, -24, -hullW / 2 + 14, -12); g.closePath(); g.fill();
+  }
+  if (v === 3) {  // phantom tail fin
+    g.fillStyle = d.dark; g.beginPath();
+    g.moveTo(-hullW / 2 + 4, -10); g.lineTo(-hullW / 2 - 12, -30); g.lineTo(-hullW / 2 + 16, -14);
+    g.closePath(); g.fill();
+  }
+  // barrel
+  const a = tank.angle * Math.PI / 180;
+  g.save(); g.translate(0, -22); g.rotate(-a);
+  g.fillStyle = d.dark; g.fillRect(6, -3.6, barrelL, 7.2);
+  if (v === 4) { g.fillStyle = d.dark; g.fillRect(6, -10, barrelL - 6, 5); }  // titan twin barrel
+  g.fillStyle = '#22242a'; g.fillRect(6 + barrelL - 4, -5, 8, 10);
+  g.fillStyle = d.light; g.fillRect(10, -3.6, 5, 7.2);
+  g.restore();
+  // turret
+  const tur = g.createLinearGradient(0, -36, 0, -14);
+  tur.addColorStop(0, d.light); tur.addColorStop(1, d.color);
+  g.fillStyle = tur; g.beginPath();
+  if (v === 1) { g.moveTo(-20, -13); g.quadraticCurveTo(-14, -27, 4, -27); g.quadraticCurveTo(20, -26, 21, -13); }
+  else if (v === 2 || v === 4) { g.moveTo(-19, -14); g.lineTo(-15, -34); g.lineTo(14, -34); g.lineTo(19, -14); }
+  else { g.moveTo(-17, -14); g.quadraticCurveTo(-16, -33, 0, -34); g.quadraticCurveTo(17, -33, 18, -14); }
+  g.closePath(); g.fill();
+  g.strokeStyle = 'rgba(0,0,0,.35)'; g.stroke();
+  g.fillStyle = d.dark; g.beginPath(); g.arc(-4, v === 1 ? -26 : -33, 5.5, Math.PI, 0); g.fill();
+  if (v === 5) { g.fillStyle = '#ffd23f'; g.beginPath();
+    g.moveTo(-8, -34); g.lineTo(0, -48); g.lineTo(6, -34); g.closePath(); g.fill(); }
+  g.strokeStyle = '#22242a'; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(-13, -30); g.lineTo(-20, -56); g.stroke();
+  g.fillStyle = '#ffd23f'; g.beginPath(); g.arc(-20, -57, 2.6, 0, 7); g.fill();
+  g.restore();
+}
+function drawTank(tank, isPlayer) {
+  drawTankShape(ctx, tank, tank.x, tank.y, tank.scale);
+  const topY = tank.y - 96 * tank.scale;
+  ctx.font = '800 15px system-ui'; ctx.textAlign = 'center';
+  const label = tank.data.name + (tank.burn > 0 ? ' 🔥' : '');
+  const tw = ctx.measureText(label).width + 16;
+  ctx.fillStyle = 'rgba(0,0,0,.55)';
+  ctx.beginPath(); ctx.roundRect(tank.x - tw / 2, topY, tw, 22, 7); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.fillText(label, tank.x, topY + 16);
+  ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(tank.x - 30, topY + 25, 60, 7);
+  ctx.fillStyle = isPlayer ? '#4db2ff' : '#ff7a45';
+  ctx.fillRect(tank.x - 29, topY + 26, 58 * Math.max(0, tank.hp / tank.maxHp), 5);
+}
+function drawAimDots() {
+  if (!save.get().aimAssist || busy || paused || state !== 'battle') return;
+  const w = WEAPONS[weapon];
+  const s = { pos: muzzle(player, player.angle, 1, 1),
+    vel: velocity(player.angle, power * (w.speedMul || 1), 1), time: 0 };
+  ctx.fillStyle = 'rgba(255,255,255,.85)';
+  for (let i = 0; i < 90; i++) {
+    stepShell(s, wind, []);
+    if (i % 9 === 4) { ctx.beginPath(); ctx.arc(s.pos.x, s.pos.y, 3.4, 0, 7); ctx.fill(); }
+    if (terrain.isSolid(s.pos)) break;
+  }
+}
+function draw(t) {
+  ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+  ctx.fillStyle = '#101c2e'; ctx.fillRect(0, 0, view.cw, view.ch);
+  ctx.translate(view.ox, view.oy); ctx.scale(view.scale, view.scale);
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
+  drawBackground(t);
+  // wind streaks
+  if (state === 'battle' && Math.abs(wind) > 6) {
+    ctx.strokeStyle = 'rgba(255,255,255,.4)'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+    for (const s of windStreaks) {
+      const x = ((s.x + t * wind * 3.2) % (W + 120) + W + 120) % (W + 120) - 60;
+      ctx.beginPath(); ctx.moveTo(x, s.y); ctx.lineTo(x + Math.sign(wind) * s.l * (0.5 + Math.abs(wind) / 70), s.y); ctx.stroke();
+    }
+  }
+  ctx.translate(W / 2, H / 2); ctx.scale(cam.zoom, cam.zoom);
+  const shx = shake > 0 ? (Math.random() * 2 - 1) * shake : 0;
+  const shy = shake > 0 ? (Math.random() * 2 - 1) * shake : 0;
+  ctx.translate(-cam.x + shx, -cam.y + shy);
+  drawTerrain();
+  if (player) { drawTank(enemy, false); drawTank(player, true); }
+  drawAimDots();
+  for (const sh of shells) {
+    for (let i = 0; i < sh.trail.length; i++) {
+      const p = sh.trail[i], k = i / sh.trail.length;
+      ctx.fillStyle = 'rgba(255,255,255,' + (k * 0.4) + ')';
+      ctx.beginPath(); ctx.arc(p.x, p.y, 2 + k * 3.5, 0, 7); ctx.fill();
+    }
+    const g = ctx.createRadialGradient(sh.pos.x, sh.pos.y, 1, sh.pos.x, sh.pos.y, 15);
+    g.addColorStop(0, '#ffffff'); g.addColorStop(0.4, sh.weapon.color); g.addColorStop(1, 'rgba(255,120,40,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sh.pos.x, sh.pos.y, 15, 0, 7); ctx.fill();
+    ctx.fillStyle = '#2b2b30'; ctx.beginPath(); ctx.arc(sh.pos.x, sh.pos.y, 5, 0, 7); ctx.fill();
+  }
+  for (const p of particles) {
+    const k = 1 - p.life / p.ttl;
+    ctx.fillStyle = 'rgba(' + p.col + ',' + (p.smoke ? k * 0.42 : k * 0.95) + ')';
+    ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(0.1, p.r * (p.smoke ? 1 + (1 - k) * 1.6 : k)), 0, 7); ctx.fill();
+  }
+  ctx.font = '900 30px system-ui'; ctx.textAlign = 'center';
+  for (const fl of floaters) {
+    ctx.globalAlpha = Math.max(0, 1 - fl.life / 1.4);
+    ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,.7)';
+    ctx.strokeText(fl.txt, fl.x, fl.y - fl.life * 46);
+    ctx.fillStyle = fl.col; ctx.fillText(fl.txt, fl.x, fl.y - fl.life * 46);
+  }
+  ctx.globalAlpha = 1;
+  ctx.restore();
+}
+
+/* ---------- main loop ---------- */
+let last = performance.now(), accum = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if ((state === 'battle' || state === 'ended') && !paused) {
+    gameTime += dt;
+    const due = timers.filter(x => x.at <= gameTime);
+    timers = timers.filter(x => x.at > gameTime);
+    due.forEach(x => x.fn());
+    if (shells.length) {
+      accum += dt;
+      while (accum >= DT && shells.length) {
+        accum -= DT;
+        const centers = [player.center(), enemy.center()];
+        for (let i = shells.length - 1; i >= 0; i--) {
+          const sh = shells[i];
+          sh.trail.push({ x: sh.pos.x, y: sh.pos.y });
+          if (sh.trail.length > 26) sh.trail.shift();
+          // cluster splits into 3 near the top of its arc
+          if (sh.weapon.key === 'cluster' && !sh.split && sh.time > 0.75) {
+            sh.split = true; audio.split();
+            for (const dvx of [-85, 85]) shells.push({
+              pos: { ...sh.pos }, vel: { x: sh.vel.x + dvx, y: sh.vel.y - 35 },
+              time: sh.time, trail: [], weapon: sh.weapon, shooter: sh.shooter, split: true });
+          }
+          if (stepShell(sh, wind, centers)) {
+            shells.splice(i, 1);
+            explode({ ...sh.pos }, sh.weapon, sh.shooter);
+          }
+        }
+      }
+      if (!shells.length && busy && !resolving && state === 'battle') {
+        resolving = true; later(950, resolveTurn);
+      }
+    } else accum = 0;
+    let goal = { x: 640, y: 360 }, zoom = 1;
+    if (shells.length) {
+      zoom = 1.25;
+      goal = { x: Math.max(512, Math.min(768, shells[0].pos.x)),
+               y: Math.max(100, Math.min(432, shells[0].pos.y)) };
+    }
+    const k = Math.min(1, 5 * dt), kz = Math.min(1, 4 * dt);
+    cam.x += (goal.x - cam.x) * k; cam.y += (goal.y - cam.y) * k;
+    cam.zoom += (zoom - cam.zoom) * kz;
+    shake = Math.max(0, shake - 30 * dt);
+    for (const p of particles) {
+      p.life += dt; p.x += p.vx * dt; p.y += p.vy * dt;
+      p.vy += (p.grav || (p.smoke ? -18 : 260)) * dt;
+      p.vx *= (1 - 1.6 * dt);
+    }
+    particles = particles.filter(p => p.life < p.ttl);
+    for (const fl of floaters) fl.life += dt;
+    floaters = floaters.filter(fl => fl.life < 1.4);
+  }
+  draw(now / 1000);
+}
+
+/* ---------- input ---------- */
+$('angleSlider').addEventListener('input', (e) => {
+  if (!busy && !paused && player) { player.angle = +e.target.value; refresh(); }
+});
+$('powerSlider').addEventListener('input', (e) => { power = +e.target.value; refresh(); });
+$('weaponBtn').addEventListener('click', () => {
+  if (busy || paused) return;
+  audio.ensure(); audio.click();
+  do { weapon = (weapon + 1) % WEAPONS.length; } while (ammoOf(WEAPONS[weapon]) === 0);
+  const w = WEAPONS[weapon];
+  setTurn(w.name + ' — ' + w.ar + ': ' + w.desc);
+  refresh();
+});
+$('fireBtn').addEventListener('click', fire);
+$('playBtn').addEventListener('click', () => { audio.ensure(); audio.click(); startBattle(save.get().selectedLevel); });
+$('garageBtn').addEventListener('click', () => { audio.ensure(); showScreen('garage'); });
+$('levelsBtn').addEventListener('click', () => { audio.ensure(); showScreen('levels'); });
+$('achBtn').addEventListener('click', () => { audio.ensure(); showScreen('achievements'); });
+$('settingsBtn').addEventListener('click', () => { audio.ensure(); showScreen('settings'); });
+$('dailyBtn').addEventListener('click', () => {
+  audio.ensure();
+  const r = claimDaily(new Date().toISOString().slice(0, 10));
+  toast(r.msg, !r.ok); if (r.ok) audio.coin();
+  renderMenu();
+});
+document.querySelectorAll('[data-back]').forEach(b =>
+  b.addEventListener('click', () => { audio.click(); showScreen('menu'); }));
+$('pauseBtn').addEventListener('click', () => {
+  if (state !== 'battle') return;
+  paused = true; $('pauseScreen').classList.add('on'); refresh();
+});
+$('resumeBtn').addEventListener('click', () => {
+  paused = false; $('pauseScreen').classList.remove('on'); refresh();
+});
+$('restartBtn').addEventListener('click', () => startBattle(level));
+$('pauseMenuBtn').addEventListener('click', () => showScreen('menu'));
+$('againBtn').addEventListener('click', () => { audio.ensure(); startBattle(level); });
+$('nextBtn').addEventListener('click', () => { audio.ensure(); startBattle(level + 1); });
+$('endMenuBtn').addEventListener('click', () => showScreen('menu'));
+$('muteBtn').addEventListener('click', () => {
+  save.set({ muted: !save.get().muted });
+  $('muteBtn').textContent = save.get().muted ? '🔇' : '🔊';
+  audio.ensure(); audio.updateMusic();
+  if (!save.get().muted) audio.click();
+});
+document.querySelectorAll('#diffSeg button').forEach(b =>
+  b.addEventListener('click', () => { save.set({ difficulty: b.dataset.diff }); renderSettings(); audio.ensure(); audio.click(); }));
+$('soundToggle').addEventListener('click', () => {
+  save.set({ muted: !save.get().muted }); renderSettings(); audio.ensure(); audio.updateMusic();
+});
+$('musicToggle').addEventListener('click', () => {
+  save.set({ music: !save.get().music }); renderSettings(); audio.ensure(); audio.updateMusic();
+});
+$('aimToggle').addEventListener('click', () => {
+  save.set({ aimAssist: !save.get().aimAssist }); renderSettings(); audio.ensure(); audio.click();
+});
+$('resetBtn').addEventListener('click', () => {
+  if (window.confirm('متأكد؟ هتتصفر العملات والدبابات والمراحل وكل التقدم.')) {
+    save.reset(); toast('اتصفّر التقدم، بداية جديدة 🌱'); showScreen('menu');
+  }
+});
+window.addEventListener('keydown', (e) => {
+  if (state !== 'battle' || busy || paused) return;
+  if (e.key === 'ArrowUp') player.angle = Math.min(85, player.angle + 1);
+  else if (e.key === 'ArrowDown') player.angle = Math.max(5, player.angle - 1);
+  else if (e.key === 'ArrowRight') power = Math.min(900, power + 10);
+  else if (e.key === 'ArrowLeft') power = Math.max(100, power - 10);
+  else if (e.key === ' ') { e.preventDefault(); fire(); return; }
+  else return;
+  $('angleSlider').value = player.angle; $('powerSlider').value = power; refresh();
+});
+document.addEventListener('touchmove', (e) => {
+  if (!e.target.closest('.overlay')) e.preventDefault();
+}, { passive: false });
+document.addEventListener('gesturestart', (e) => e.preventDefault());
+
+/* ---------- boot: menu backdrop scene ---------- */
+terrain.generate(707, world.rough);
+player = makeTank(PLAYER_TANKS[0], 160, 1); player.settle();
+enemy = makeTank(WORLDS[0].enemy, 1120, -1); enemy.settle();
+clouds = Array.from({ length: 7 }, () => ({ x: Math.random() * 1400, y: 40 + Math.random() * 150, s: 0.6 + Math.random() * 0.9, v: 4 + Math.random() * 7 }));
+renderMenu(); resize();
+requestAnimationFrame(frame);
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('service-worker.js').catch(() => {}));
+}
+</script>
+</body>
+</html>

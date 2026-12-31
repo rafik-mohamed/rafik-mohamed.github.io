@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>سجل شغل المزرعة</title>
+<meta name="theme-color" content="#14532d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#f3f7f1;color:#17251a}
+header{background:linear-gradient(135deg,#14532d,#1d7a43);color:#fff;padding:18px 16px 14px;position:sticky;top:0;z-index:5;box-shadow:0 2px 10px #0003}
+h1{margin:0;font-size:24px}.sub{opacity:.9;font-size:14px;margin-top:4px}
+main{max-width:900px;margin:auto;padding:14px}
+.card{background:#fff;border:1px solid #dce7da;border-radius:16px;padding:14px;margin-bottom:14px;box-shadow:0 1px 5px #0001}
+label{font-weight:700;display:block;margin:8px 0 6px}
+textarea,input,select{width:100%;font:inherit;padding:12px;border:1px solid #b9cbb6;border-radius:12px;background:#fbfefb}
+textarea{min-height:130px;line-height:1.7;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:560px){.row{grid-template-columns:1fr}}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:12px 14px;cursor:pointer}
+.primary{background:#177245;color:#fff}.secondary{background:#e5f0e3;color:#14532d}.danger{background:#fde8e8;color:#9b1c1c}.warn{background:#fff3cd;color:#7a5a00}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.actions button{flex:1;min-width:130px}
+#micBtn.recording{background:#c62828;color:#fff;animation:pulse 1.2s infinite}@keyframes pulse{50%{opacity:.65}}
+.hint{font-size:13px;color:#526254;line-height:1.7}.status{font-size:14px;margin-top:8px;color:#14532d;font-weight:700}
+.week{margin-top:18px}.week h2{font-size:19px;margin:0 0 8px;color:#14532d}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden}
+th,td{border-bottom:1px solid #e3ece1;padding:10px;text-align:right;vertical-align:top;line-height:1.6}
+th{background:#e8f3e6}.hawsh{font-weight:800;white-space:nowrap}.small{font-size:12px;color:#667}
+.entry-actions button{padding:6px 9px;font-size:13px;margin:2px}
+.empty{text-align:center;color:#667;padding:24px}
+.badge{display:inline-block;background:#e8f3e6;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700}
+@media(max-width:640px){th:nth-child(1),td:nth-child(1){width:82px}th,td{padding:8px 6px;font-size:14px}}
+</style>
+</head>
+<body>
+<header><h1>🌿 سجل شغل المزرعة</h1><div class="sub">اتكلم، راجع الكلام، واحفظه متقسم حسب الحوشة والأسبوع</div></header>
+<main>
+<section class="card">
+<div class="row">
+<div><label for="date">تاريخ الشغل</label><input type="date" id="date"></div>
+<div><label for="filter">عرض حوشة / قطاع</label><select id="filter"><option value="">كل الحوش</option></select></div>
+</div>
+<label for="text">قول شغل النهارده أو اكتبه</label>
+<textarea id="text" placeholder="مثال: النهارده ريّت حوشة 51 ست ساعات وحقنت كبريتات نحاس، وحوشة 65 عملت فيها كذا، والنكتارين ريّته عشر ساعات بدون تسميد"></textarea>
+<div class="actions">
+<button id="micBtn" class="primary">🎙️ ابدأ التسجيل</button>
+<button id="saveBtn" class="secondary">💾 راجع واحفظ في السجل</button>
+<button id="clearBtn" class="warn">مسح النص</button>
+</div>
+<div id="status" class="status"></div>
+<p class="hint">البرنامج بيفصل الكلام عند ذكر «حوشة رقم كذا» أو «قطاع كذا»، وبيعرف النكتارين على إنه حوشة 76 والخوخ السكري على إنه حوشة 77. راجع الأرقام وأسماء الأصناف قبل الحفظ، لأن سماع اللهجة ممكن يغلط. التسجيل الصوتي بيشتغل من متصفح كروم وبيحتاج إنترنت وسماح باستخدام الميكروفون؛ لو ما اشتغلش اكتب أو الصق الكلام يدويًا.</p>
+</section>
+
+<section class="card">
+<div class="actions" style="margin-top:0">
+<button id="exportBtn" class="primary">⬇️ تصدير إكسل CSV</button>
+<button id="backupBtn" class="secondary">نسخة احتياطية JSON</button>
+<button id="importBtn" class="secondary">استيراد نسخة</button>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+</div>
+<p class="hint">السجل محفوظ على موبايلك بس. خد نسخة احتياطية كل فترة، خصوصًا قبل تغيير الموبايل أو مسح بيانات المتصفح.</p>
+</section>
+
+<div id="list"></div>
+</main>
+<script>
+const KEY='farmWorkLogV1';
+let entries=JSON.parse(localStorage.getItem(KEY)||'[]');
+const $=id=>document.getElementById(id);
+const today=new Date(); $('date').value=today.toISOString().slice(0,10);
+function save(){localStorage.setItem(KEY,JSON.stringify(entries))}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function normalizeDigits(s){return s.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d))}
+function parseWork(raw){
+ let t=normalizeDigits(raw).replace(/\s+/g,' ').trim();
+ t=t.replace(/النكتارين/g,'حوشة 76 نكتارين').replace(/نكتارين/g,'حوشة 76 نكتارين')
+    .replace(/الخوخ السكري/g,'حوشة 77 خوخ سكري').replace(/السكري/g,'حوشة 77 خوخ سكري');
+ const re=/(?:حوشة|حوش|قطاع)\s*([0-9]{1,3}(?:\s*شتلة)?|[^\s،,؛:]+)/g;
+ let m,matches=[];
+ while((m=re.exec(t))!==null) matches.push({label:m[1].trim(),start:m.index,end:re.lastIndex});
+ if(!matches.length) return t?[{hawsh:'عام',work:t}]:[];
+ let out=[];
+ const before=t.slice(0,matches[0].start).replace(/^[،,؛:\s]+|[،,؛:\s]+$/g,'');
+ if(before && before.length>3) out.push({hawsh:'عام',work:before});
+ matches.forEach((x,i)=>{
+   const seg=t.slice(x.end, i+1<matches.length?matches[i+1].start:t.length)
+     .replace(/^[،,؛:\s]+|[،,؛:\s]+$/g,'').trim();
+   out.push({hawsh:x.label,work:seg||'شغل مسجل بدون تفاصيل'});
+ });
+ return out;
+}
+function weekStart(dateStr){
+ const d=new Date(dateStr+'T12:00:00'); const day=d.getDay(); // Sat=6
+ const diff=(day+1)%7; d.setDate(d.getDate()-diff); return d;
+}
+function fmt(d){return d.toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'})}
+function render(){
+ const hawshes=[...new Set(entries.map(e=>e.hawsh))].sort((a,b)=>String(a).localeCompare(String(b),'ar',{numeric:true}));
+ const cur=$('filter').value;
+ $('filter').innerHTML='<option value="">كل الحوش</option>'+hawshes.map(h=>`<option ${h===cur?'selected':''} value="${esc(h)}">${esc(h)}</option>`).join('');
+ let shown=entries.filter(e=>!cur||e.hawsh===cur).slice().sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created);
+ if(!shown.length){$('list').innerHTML='<div class="card empty">لسه مفيش شغل مسجل. سجّل أول يوم من فوق 👆</div>';return}
+ const weeks={};
+ shown.forEach(e=>{const ws=weekStart(e.date);const k=ws.toISOString().slice(0,10);(weeks[k]=weeks[k]||{start:ws,items:[]}).items.push(e)});
+ $('list').innerHTML=Object.keys(weeks).sort().reverse().map(k=>{
+  const w=weeks[k],end=new Date(w.start);end.setDate(end.getDate()+6);
+  const rows=w.items.map(e=>`<tr><td>${esc(new Date(e.date+'T12:00:00').toLocaleDateString('ar-EG',{weekday:'short',day:'numeric',month:'numeric'}))}</td><td class="hawsh">${esc(e.hawsh)}</td><td>${esc(e.work)}</td><td class="entry-actions"><button class="secondary" onclick="editEntry('${e.id}')">تعديل</button><button class="danger" onclick="delEntry('${e.id}')">حذف</button></td></tr>`).join('');
+  return `<section class="week"><h2>أسبوع ${fmt(w.start)} — ${fmt(end)} <span class="badge">${w.items.length} سجل</span></h2><table><thead><tr><th>اليوم</th><th>الحوشة</th><th>الشغل</th><th></th></tr></thead><tbody>${rows}</tbody></table></section>`;
+ }).join('');
+}
+window.delEntry=id=>{if(confirm('تحذف السجل ده؟')){entries=entries.filter(e=>e.id!==id);save();render()}};
+window.editEntry=id=>{
+ const e=entries.find(x=>x.id===id); if(!e)return;
+ const hawsh=prompt('الحوشة / القطاع:',e.hawsh); if(hawsh===null)return;
+ const work=prompt('الشغل:',e.work); if(work===null)return;
+ e.hawsh=hawsh.trim()||'عام'; e.work=work.trim(); save(); render();
+};
+$('saveBtn').onclick=()=>{
+ const parts=parseWork($('text').value);
+ if(!parts.length){$('status').textContent='اكتب أو سجّل الشغل الأول.';return}
+ const date=$('date').value||new Date().toISOString().slice(0,10);
+ parts.forEach(p=>entries.push({id:Date.now()+'-'+Math.random().toString(36).slice(2,7),date,hawsh:p.hawsh,work:p.work,created:Date.now()}));
+ save();render();
+ $('status').textContent=`اتحفظ ${parts.length} سجل: `+parts.map(p=>'حوشة '+p.hawsh).join('، ');
+ $('text').value='';
+};
+$('clearBtn').onclick=()=>{$('text').value='';$('status').textContent=''};
+$('filter').onchange=render;
+function download(name,content,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+$('exportBtn').onclick=()=>{
+ const rows=[['التاريخ','الأسبوع يبدأ','الحوشة / القطاع','الشغل']];
+ entries.slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(e=>rows.push([e.date,weekStart(e.date).toISOString().slice(0,10),e.hawsh,e.work]));
+ const csv='\ufeff'+rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n');
+ download('سجل-شغل-المزرعة.csv',csv,'text/csv;charset=utf-8');
+};
+$('backupBtn').onclick=()=>download('سجل-شغل-المزرعة-نسخة.json',JSON.stringify(entries,null,2),'application/json');
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{
+ try{const data=JSON.parse(await e.target.files[0].text());if(!Array.isArray(data))throw 0;
+ const ids=new Set(entries.map(x=>x.id));let n=0;
+ data.forEach(x=>{if(x&&x.date&&x.work&&!ids.has(x.id)){entries.push(x);n++}});
+ save();render();$('status').textContent=`تم استيراد ${n} سجل.`;}
+ catch{$('status').textContent='الملف ده مش نسخة سليمة من السجل.'}
+};
+// Speech recognition
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,listening=false,finalText='';
+if(!SR){$('micBtn').textContent='🎙️ التسجيل الصوتي مش متاح في المتصفح ده';}
+$('micBtn').onclick=()=>{
+ if(!SR){$('status').textContent='افتح البرنامج في كروم عشان التسجيل الصوتي، أو اكتب الكلام يدويًا.';return}
+ if(listening){rec.stop();return}
+ rec=new SR();rec.lang='ar-EG';rec.continuous=true;rec.interimResults=true;finalText=$('text').value?$('text').value.trim()+' ':'';
+ rec.onstart=()=>{listening=true;$('micBtn').classList.add('recording');$('micBtn').textContent='⏹️ وقّف التسجيل';$('status').textContent='بيسمعك دلوقتي… اتكلم براحتك واذكر رقم كل حوشة.'};
+ rec.onresult=e=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const s=e.results[i][0].transcript;if(e.results[i].isFinal)finalText+=s.trim()+' ';else interim+=s}$('text').value=(finalText+interim).trim()};
+ rec.onerror=e=>{$('status').textContent='حصلت مشكلة في التسجيل: '+e.error+'. اتأكد من سماح الميكروفون والإنترنت.'};
+ rec.onend=()=>{listening=false;$('micBtn').classList.remove('recording');$('micBtn').textContent='🎙️ ابدأ التسجيل';if($('text').value)$('status').textContent='خلص التسجيل. راجع الكلام والأرقام وبعدين دوس حفظ.'};
+ rec.start();
+};
+render();
+if('serviceWorker' in navigator) navigator.serviceWorker.register('service-worker.js').catch(()=>{});
+</script>
+</body>
+</html>
